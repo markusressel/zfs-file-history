@@ -47,7 +47,14 @@ For a breaking change:
 
 3. **Update the Justfile default version** (`VERSION :=` in the [`Justfile`](Justfile)) to the new version, so local
    builds from the tag report it. CI and the Arch packages pass the version explicitly, so release artifacts are
-   correct either way.
+   correct either way. On an up-to-date `main` without local changes:
+
+   ```shell
+   releasekit release prepare 3.0.0
+   ```
+
+   It sets the version, shows the diff and commits and pushes it to `main` after you confirm (see
+   [`releasekit.toml`](releasekit.toml)). `releasekit release publish` is turned off: the tag comes from the next step.
 
 4. **Publish the GitHub release; this creates the tag.** Open the draft release that Release Drafter keeps up to date
    (Releases page, or `gh release list`). Then:
@@ -64,30 +71,30 @@ For a breaking change:
      publish anything.
 
 5. **Publish the AUR packages** once the AUR Packages workflow for the tag has passed. On an Arch Linux machine with
-   your AUR SSH key:
+   your AUR SSH key and releasekit, the maintainer's release tool:
 
    ```shell
-   packaging/aur/publish.sh 3.0.0
+   releasekit aur publish 3.0.0
    ```
 
-   The script updates your AUR clones (`$AUR_DIR/zfs-file-history` and `$AUR_DIR/zfs-file-history-git`, default
-   `AUR_DIR=~/programming/AUR`; missing clones are created), sets `pkgver` and the checksum of the stable package,
-   test-builds both packages in a temporary directory, shows the diff and pushes after you confirm. Answering "no"
-   restores the clones; so does an error, for the packages that were not pushed. If your checkout is not on `main` or is
-   behind `origin/main`, the script warns and asks before it continues (the stable package is built from the PKGBUILD of
-   the checkout). See `packaging/aur/publish.sh --help` for options (e.g. `--pkgrel 2` for a packaging-only fix of the
-   same version).
+   It reads the packages from [`releasekit.toml`](releasekit.toml), updates your AUR clones (`zfs-file-history` and
+   `zfs-file-history-git` in releasekit's AUR directory; missing clones are created), sets `pkgver` and the checksum of
+   the stable package, test-builds both packages in a temporary directory, shows the diff and pushes after you confirm.
+   Answering "no" restores the clones; so does an error, for the packages that were not pushed. The packaging files come
+   from git, not from your checkout: those of the stable package from the release tag, those of `zfs-file-history-git`
+   from `origin/main`. A packaging-only fix of the same version is published with
+   `releasekit aur publish 3.0.0 --ref origin/main --pkgrel 2`.
 
 ## AUR packages
 
 The PKGBUILDs live in [`packaging/aur`](packaging/aur) and are the source of truth; don't edit them on the AUR
 directly, the next release overwrites them.
 
-- `zfs-file-history`: built from the release tarball. Its `pkgver` and checksum are set by `publish.sh`.
+- `zfs-file-history`: built from the release tarball. Its `pkgver` and checksum are set by releasekit.
 - `zfs-file-history-git`: built from `main`. It contains unreleased changes, including breaking ones; its upgrade
   warnings only fire once the corresponding version has been tagged.
 
-Publishing is deliberately manual (`packaging/aur/publish.sh`): an AUR SSH key grants push access to every package of
+Publishing is deliberately manual (`releasekit aur publish`): an AUR SSH key grants push access to every package of
 the account, and a PKGBUILD runs code on users' machines, so the key is not stored in GitHub.
 
 Both packages depend on the `zfs-utils` AUR package (libzfs and the `zfs`/`zpool` commands). CI takes it from the
