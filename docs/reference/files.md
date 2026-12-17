@@ -21,7 +21,7 @@ the file.
 
 `/tmp/zfs-file-history/zfs-file-history.log`
 
-What zfs-file-history did and the errors it met, e.g. an invalid configuration. All users of the system write into
+What zfs-file-history did and the errors it met, and with `--verbose` also its debug messages. All users of the system write into
 this one file, and anyone can read it. Most systems empty `/tmp` when they start.
 
 ## Sudoers rules

@@ -26,10 +26,9 @@ reads only the first file it finds, in this order:
 
 The file may also end in `.yml`, `.json` or `.toml`. It is read at the start.
 
-!!! warning "Mistakes in the file are not shown on the screen"
-    If a value of `fileBrowser` or `profiling` is invalid, zfs-file-history quits right away without a message on
-    the screen. The reason is only in its [log file](../reference/files.md#log-file). A file it can't parse is
-    ignored without any message, not even in the log: the defaults are used.
+If the file can't be read, e.g. a mistake in its YAML, or a value of `fileBrowser` or `profiling` is invalid,
+zfs-file-history doesn't start: it prints the error and exits with code 1. So does a file given with `--config` that
+doesn't exist.
 
 The application also remembers settings you change in it, e.g. the columns of the lists: these are in the
 [state file](../reference/files.md#state-file), not in the configuration.

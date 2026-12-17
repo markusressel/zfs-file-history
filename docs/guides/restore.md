@@ -37,8 +37,8 @@ actions for it.
 | Create Snapshot | A snapshot of the dataset now, before you change something |
 | Delete | Delete the file or folder as it is now; the snapshots keep their copies |
 
-In this list, the restore actions and the history of a file are offered when the file is in the snapshot, or when
-it differs from it. That includes a file the snapshot doesn't have, which `ctrl+r` doesn't restore.
+In this list, the restore actions are offered when a snapshot has a version of the file, and the history of a
+file also when the file is new since the snapshot.
 
 A file is restored to its place, with the permissions and dates of its version in the snapshot, and its owner and
 group as far as you may set them (as a normal user, the file usually stays yours). It is first
@@ -48,9 +48,8 @@ was. The file it replaces is gone, unless a snapshot has it. To keep it, choose 
 Restoring a folder recursively writes all files of the snapshot into it. Files that exist now but not in the
 snapshot stay. If you cancel it, the files restored until then stay restored.
 
-!!! warning "Restoring a file the snapshot doesn't have deletes it"
-    A file marked <span class="zfh-ok">`+`</span> was created after the snapshot. Restoring it from that snapshot
-    deletes the file, as the snapshot doesn't have it.
+A file marked <span class="zfh-ok">`+`</span> was created after the snapshot, so the snapshot has nothing to restore:
+the restore actions aren't offered for it.
 
 ## A deleted file
 

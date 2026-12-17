@@ -75,7 +75,7 @@ highlighted snapshot is the row the selection is on; `Space` marks several snaps
 | `v` | Show only the snapshots in which the selected file or folder changed, or all again |
 | `h` | Show the history of the selected file or folder, starting at this snapshot (files page, no snapshots marked) |
 | `Space` | Mark or unmark the highlighted snapshot; `shift+↑` and `shift+↓` mark a range, `Esc` unmarks all |
-| `Delete`, `d`, `ctrl+d` | Destroy the highlighted snapshot, after asking |
+| `Delete`, `d` | Destroy the highlighted snapshot, after asking |
 
 ## The history of a file or folder
 

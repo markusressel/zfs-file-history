@@ -37,10 +37,11 @@ by typing a name. zfs-file-history first checks what would happen, without
 changing anything (`zfs destroy` with a dry run): held snapshots can't be destroyed, and the space freed is listed.
 It asks before it destroys them.
 
-!!! danger "Destroy (recursive) also destroys clones"
-    "Destroy (recursive)" destroys the snapshots of the same name of all child datasets, and every clone made from
-    them, wherever it is (`zfs destroy -r -R`). A clone is a dataset with its own files: they are lost too. The
-    confirmation lists everything it destroys (the first 10, and how many more).
+"Destroy (recursive)" also destroys the snapshots of the same name of all child datasets (`zfs destroy -r`). The
+confirmation lists everything it destroys (the first 10, and how many more).
+
+A snapshot with clones can't be destroyed: zfs-file-history names the clones, and you destroy or promote them first.
+It never destroys a clone along with its snapshot (`zfs destroy -R`).
 
 ## Roll back
 
