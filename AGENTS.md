@@ -454,6 +454,9 @@ in the navigation:
   (`internal/ui/theme/dark.go`); the marks of the file browser are colored with `<span class="zfh-ok">`,
   `zfh-degraded` and `zfh-faulted`. Don't put margin or padding on `.md-nav__link--active`: the theme draws its box
   with its own padding.
+- The logo (`docs/images/logo.svg`, the logo and favicon of the site and the header of the README) is drawn in the
+  colors of the theme as well: the files next to the snapshots, the selection moving to older snapshots and the marks
+  changing with it (CSS animation, off with `prefers-reduced-motion`).
 - Notes use the site's admonitions (`!!! note`, `!!! warning "Title"`), not GitHub's `> [!NOTE]`. The README is for
   GitHub and keeps `> [!NOTE]`.
 - Before a release, check the pages against the code and fix any drift (see [RELEASING.md](RELEASING.md)).

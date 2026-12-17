@@ -1,4 +1,8 @@
-<h1 align="center">zfs-file-history</h1>
+<h1 align="center">
+  <img src="docs/images/logo.svg" width="144" height="144" alt="The logo of zfs-file-history: the files of a folder next to the snapshots of its dataset">
+  <br>
+  zfs-file-history
+</h1>
 <h4 align="center">A terminal UI to browse, compare and restore the files of your ZFS snapshots.</h4>
 
 <div align="center">
