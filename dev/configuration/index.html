@@ -1235,12 +1235,9 @@ reads only the first file it finds, in this order:</p>
 <li><code>/etc/zfs-file-history/zfs-file-history.yaml</code></li>
 </ol>
 <p>The file may also end in <code>.yml</code>, <code>.json</code> or <code>.toml</code>. It is read at the start.</p>
-<div class="admonition warning">
-<p class="admonition-title">Mistakes in the file are not shown on the screen</p>
-<p>If a value of <code>fileBrowser</code> or <code>profiling</code> is invalid, zfs-file-history quits right away without a message on
-the screen. The reason is only in its <a href="../reference/files/#log-file">log file</a>. A file it can't parse is
-ignored without any message, not even in the log: the defaults are used.</p>
-</div>
+<p>If the file can't be read, e.g. a mistake in its YAML, or a value of <code>fileBrowser</code> or <code>profiling</code> is invalid,
+zfs-file-history doesn't start: it prints the error and exits with code 1. So does a file given with <code>--config</code> that
+doesn't exist.</p>
 <p>The application also remembers settings you change in it, e.g. the columns of the lists: these are in the
 <a href="../reference/files/#state-file">state file</a>, not in the configuration.</p>
 <h2 id="options">Options<a class="headerlink" href="#options" title="Permanent link">&para;</a></h2>

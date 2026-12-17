@@ -1329,19 +1329,16 @@ the disk at once, and a restore replaces the file at once.</p>
 </tr>
 </tbody>
 </table>
-<p>In this list, the restore actions and the history of a file are offered when the file is in the snapshot, or when
-it differs from it. That includes a file the snapshot doesn't have, which <code>ctrl+r</code> doesn't restore.</p>
+<p>In this list, the restore actions are offered when a snapshot has a version of the file, and the history of a
+file also when the file is new since the snapshot.</p>
 <p>A file is restored to its place, with the permissions and dates of its version in the snapshot, and its owner and
 group as far as you may set them (as a normal user, the file usually stays yours). It is first
 copied next to the file and then renamed over it, so a restore that fails or that you cancel leaves the file as it
 was. The file it replaces is gone, unless a snapshot has it. To keep it, choose "Create Snapshot" before restoring.</p>
 <p>Restoring a folder recursively writes all files of the snapshot into it. Files that exist now but not in the
 snapshot stay. If you cancel it, the files restored until then stay restored.</p>
-<div class="admonition warning">
-<p class="admonition-title">Restoring a file the snapshot doesn't have deletes it</p>
-<p>A file marked <span class="zfh-ok"><code>+</code></span> was created after the snapshot. Restoring it from that snapshot
-deletes the file, as the snapshot doesn't have it.</p>
-</div>
+<p>A file marked <span class="zfh-ok"><code>+</code></span> was created after the snapshot, so the snapshot has nothing to restore:
+the restore actions aren't offered for it.</p>
 <h2 id="a-deleted-file">A deleted file<a class="headerlink" href="#a-deleted-file" title="Permanent link">&para;</a></h2>
 <p>A file deleted some time ago is still in the list, marked <span class="zfh-faulted"><code>-</code></span>, as long as a snapshot
 has it (see <a href="../../how-it-works/#a-folder-compared-with-a-snapshot">How it works</a>). The column "Found in" names the

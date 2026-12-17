@@ -1300,7 +1300,7 @@ instances share it without losing the changes of the others. To reset all of the
 the file.</p>
 <h2 id="log-file">Log file<a class="headerlink" href="#log-file" title="Permanent link">&para;</a></h2>
 <p><code>/tmp/zfs-file-history/zfs-file-history.log</code></p>
-<p>What zfs-file-history did and the errors it met, e.g. an invalid configuration. All users of the system write into
+<p>What zfs-file-history did and the errors it met, and with <code>--verbose</code> also its debug messages. All users of the system write into
 this one file, and anyone can read it. Most systems empty <code>/tmp</code> when they start.</p>
 <h2 id="sudoers-rules">Sudoers rules<a class="headerlink" href="#sudoers-rules" title="Permanent link">&para;</a></h2>
 <p><code>/etc/sudoers.d/zfs-file-history</code>, written by <a href="../cli/#zfs-file-history-setup"><code>zfs-file-history setup</code></a>. See

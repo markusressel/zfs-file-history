@@ -1345,12 +1345,10 @@ actions of the marked snapshots destroys them all. Destroying snapshots has a ke
 by typing a name. zfs-file-history first checks what would happen, without
 changing anything (<code>zfs destroy</code> with a dry run): held snapshots can't be destroyed, and the space freed is listed.
 It asks before it destroys them.</p>
-<div class="admonition danger">
-<p class="admonition-title">Destroy (recursive) also destroys clones</p>
-<p>"Destroy (recursive)" destroys the snapshots of the same name of all child datasets, and every clone made from
-them, wherever it is (<code>zfs destroy -r -R</code>). A clone is a dataset with its own files: they are lost too. The
+<p>"Destroy (recursive)" also destroys the snapshots of the same name of all child datasets (<code>zfs destroy -r</code>). The
 confirmation lists everything it destroys (the first 10, and how many more).</p>
-</div>
+<p>A snapshot with clones can't be destroyed: zfs-file-history names the clones, and you destroy or promote them first.
+It never destroys a clone along with its snapshot (<code>zfs destroy -R</code>).</p>
 <h2 id="roll-back">Roll back<a class="headerlink" href="#roll-back" title="Permanent link">&para;</a></h2>
 <p>"Roll back" resets the dataset to the snapshot: all changes since then are lost, and so are the newer snapshots
 (<code>zfs rollback</code>). zfs-file-history lists what would be lost first, and asks you to type the full name of the snapshot, e.g.
