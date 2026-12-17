@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>zfs-file-history</title>
+  <desc>The files of a folder next to the snapshots of its dataset, in the colors of the terminal UI. The selection
+    moves to older snapshots, and the marks of the files change with it: added, modified, deleted.</desc>
+  <style>
+    /* Colors of internal/ui/theme/dark.go: PanelBackground, Secondary, Primary, Ok, Degraded, Faulted */
+    .pane { fill: none; stroke: #48525c; stroke-width: 3; }
+    .text { fill: #8c99a6; }
+    .bright { fill: #dddddd; }
+    .mark { fill: none; stroke-width: 4.5; stroke-linecap: round; }
+    .eq { stroke: #48525c; }
+    .add { stroke: #46c95b; }
+    .mod { stroke: #f0c93c; }
+    .del { stroke: #f2514a; }
+
+    /* The selection rests on a snapshot, then moves to an older one; the marks change once it arrived. One cycle
+       takes 12 seconds. */
+    .selection { animation: select 12s infinite; }
+    .state1, .state2 { opacity: 0; }
+    .state0 { animation: state0 12s infinite; }
+    .state1 { animation: state1 12s infinite; }
+    .state2 { animation: state2 12s infinite; }
+
+    @keyframes select {
+      0%, 25% { transform: translateY(0); animation-timing-function: ease-in-out; }
+      30%, 58% { transform: translateY(64px); animation-timing-function: ease-in-out; }
+      63%, 91% { transform: translateY(128px); animation-timing-function: ease-in-out; }
+      100% { transform: translateY(0); }
+    }
+    @keyframes state0 { 0%, 29% { opacity: 1; } 32%, 96% { opacity: 0; } 99%, 100% { opacity: 1; } }
+    @keyframes state1 { 0%, 29% { opacity: 0; } 32%, 62% { opacity: 1; } 65%, 100% { opacity: 0; } }
+    @keyframes state2 { 0%, 62% { opacity: 0; } 65%, 93% { opacity: 1; } 96%, 100% { opacity: 0; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .selection, .state0, .state1, .state2 { animation: none; }
+    }
+  </style>
+  <defs>
+    <!-- the marks of the file browser, centered on (0, 0) -->
+    <path id="eq" class="mark eq" d="M-6 -3.5h12M-6 3.5h12"/>
+    <path id="add" class="mark add" d="M-7 0h14M0 -7v14"/>
+    <path id="mod" class="mark mod" d="M-7 -3.5h14M-7 3.5h14M3 -9l-6 18"/>
+    <path id="del" class="mark del" d="M-7 0h14"/>
+  </defs>
+
+  <rect x="8" y="8" width="240" height="240" rx="40" fill="#16191c" stroke="#2b3137" stroke-width="4"/>
+
+  <!-- the header: the page tabs, the files page selected -->
+  <rect x="26" y="22" width="30" height="9" rx="4.5" fill="#ffa333"/>
+  <rect x="62" y="22" width="22" height="9" rx="4.5" class="text" opacity="0.6"/>
+  <rect x="90" y="22" width="22" height="9" rx="4.5" class="text" opacity="0.6"/>
+  <rect x="118" y="22" width="22" height="9" rx="4.5" class="text" opacity="0.6"/>
+
+  <!-- the files: a pane with its title in the border, the selected file on a dark bar -->
+  <rect x="22" y="44" width="134" height="190" rx="10" class="pane"/>
+  <rect x="34" y="40" width="40" height="8" fill="#16191c"/>
+  <rect x="38" y="41" width="32" height="6" rx="3" class="bright"/>
+  <rect x="28" y="88" width="122" height="24" rx="5" fill="#2b3137"/>
+  <rect x="58" y="68" width="66" height="8" rx="4" class="text"/>
+  <rect x="58" y="96" width="50" height="8" rx="4" class="bright"/>
+  <rect x="58" y="132" width="78" height="8" rx="4" class="text"/>
+  <rect x="58" y="164" width="42" height="8" rx="4" class="text"/>
+  <rect x="58" y="196" width="58" height="8" rx="4" class="text"/>
+
+  <!-- the marks of the files, compared with the newest, an older and the oldest snapshot -->
+  <g class="state0">
+    <use href="#eq" x="42" y="72"/>
+    <use href="#mod" x="42" y="100"/>
+    <use href="#eq" x="42" y="136"/>
+    <use href="#eq" x="42" y="168"/>
+    <use href="#eq" x="42" y="200"/>
+  </g>
+  <g class="state1">
+    <use href="#eq" x="42" y="72"/>
+    <use href="#mod" x="42" y="100"/>
+    <use href="#del" x="42" y="136"/>
+    <use href="#add" x="42" y="168"/>
+    <use href="#eq" x="42" y="200"/>
+  </g>
+  <g class="state2">
+    <use href="#mod" x="42" y="72"/>
+    <use href="#mod" x="42" y="100"/>
+    <use href="#del" x="42" y="136"/>
+    <use href="#add" x="42" y="168"/>
+    <use href="#add" x="42" y="200"/>
+  </g>
+
+  <!-- the snapshots, newest on top, as a timeline -->
+  <rect x="166" y="44" width="68" height="190" rx="10" class="pane"/>
+  <g class="selection">
+    <rect x="172" y="60" width="56" height="24" rx="6" fill="#ffa333" fill-opacity="0.2" stroke="#ffa333" stroke-width="2"/>
+  </g>
+  <path d="M184 72V200" stroke="#48525c" stroke-width="3"/>
+  <g fill="#16191c" stroke="#8c99a6" stroke-width="2.5">
+    <circle cx="184" cy="72" r="5"/>
+    <circle cx="184" cy="104" r="5"/>
+    <circle cx="184" cy="136" r="5"/>
+    <circle cx="184" cy="168" r="5"/>
+    <circle cx="184" cy="200" r="5"/>
+  </g>
+  <g class="text">
+    <rect x="196" y="68" width="24" height="8" rx="4"/>
+    <rect x="196" y="100" width="24" height="8" rx="4"/>
+    <rect x="196" y="132" width="24" height="8" rx="4"/>
+    <rect x="196" y="164" width="24" height="8" rx="4"/>
+    <rect x="196" y="196" width="24" height="8" rx="4"/>
+  </g>
+  <g class="selection">
+    <circle cx="184" cy="72" r="6" fill="#ffa333"/>
+  </g>
+</svg>
