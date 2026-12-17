@@ -50,6 +50,9 @@ nav = [
 
 [project.theme]
 language = "en"
+# the logo of the project, also in the README: the files next to the snapshots, in the colors of the application
+logo = "images/logo.svg"
+favicon = "images/logo.svg"
 features = [
   "content.action.edit",
   "content.code.copy",
@@ -62,10 +65,6 @@ features = [
   "navigation.tracking",
   "search.highlight",
 ]
-
-# The project has no logo: a clock turning back, for the versions of a file
-[project.theme.icon]
-logo = "lucide/history"
 
 # primary and accent "custom": the colors are those of stylesheets/extra.css (the theme's own ones, e.g. indigo,
 # would win in the dark scheme)
