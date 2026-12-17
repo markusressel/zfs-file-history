@@ -295,14 +295,15 @@ func (dataset *Dataset) CreateSnapshot(name string) error {
 }
 
 // DestroySnapshot destroys the snapshot of the dataset with the given name (behind the "@"), see
-// Backend.DestroySnapshot. This spawns a zfs process, so it must not be called on the UI thread.
-func (dataset *Dataset) DestroySnapshot(name string, recursive bool, dependantClones bool) error {
+// Backend.DestroySnapshot. It fails if the snapshot has clones. This spawns a zfs process, so it must not be called on
+// the UI thread.
+func (dataset *Dataset) DestroySnapshot(name string, recursive bool) error {
 	datasetName := dataset.GetName()
 	if datasetName == "" {
 		return errors.New("cannot destroy snapshot: no dataset metadata available")
 	}
-	return explainPermissionError(backend.DestroySnapshot(datasetName, name, recursive, dependantClones),
-		"destroy the snapshot", PermissionGap{Dataset: datasetName, Permissions: destroyPermissions})
+	err := explainDependentClones(backend.DestroySnapshot(datasetName, name, recursive), "destroy the snapshot")
+	return explainPermissionError(err, "destroy the snapshot", PermissionGap{Dataset: datasetName, Permissions: destroyPermissions})
 }
 
 func (dataset *Dataset) GetSnapshotsDir() string {

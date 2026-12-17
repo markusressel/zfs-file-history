@@ -7,7 +7,11 @@ import (
 	"sync"
 	"testing"
 	"time"
+	"zfs-file-history/internal/data"
+	"zfs-file-history/internal/data/diff_state"
 	"zfs-file-history/internal/testutil"
+	"zfs-file-history/internal/ui/dialog"
+	"zfs-file-history/internal/zfs"
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
@@ -152,4 +156,32 @@ func TestFileBrowser_DeleteError(t *testing.T) {
 	// the error is returned to the dialog, which shows it on the UI thread
 	require.Eventually(t, func() bool { return ft.hasDialog("ErrorDialog") }, 5*time.Second, 20*time.Millisecond)
 	assert.FileExists(t, filepath.Join(ft.dir, "a.txt"))
+}
+
+// Regression: an entry the snapshot does not have (only in the working copy) could be "restored", which deleted it,
+// a folder with all its content, even with "Restore directory only".
+func TestFileBrowser_RestoreOfAnAddedEntryDeletesNothing(t *testing.T) {
+	ft := newActionDialogTest(t)
+	path := filepath.Join(ft.dir, "a.txt")
+	entry := &data.FileBrowserEntry{
+		Name:      "a.txt",
+		Type:      data.File,
+		RealFile:  &data.RealFile{Name: "a.txt", Path: path},
+		DiffState: diff_state.Added,
+	}
+
+	testutil.OnUiThread(t, ft.app, func() {
+		ft.fileBrowser.currentSnapshot = &data.SnapshotBrowserEntry{Snapshot: &zfs.Snapshot{Name: "snap1", FullName: "pool/data@snap1"}}
+		ft.fileBrowser.openRestoreDialog(entry)
+		_ = ft.fileBrowser.runRestoreFileAction(entry, false)
+	})
+	testutil.WaitForUpdates(t, ft.app)
+
+	assert.False(t, ft.hasDialog(string(dialog.RestoreFileDialogPage)), "there is nothing to restore")
+	assert.False(t, ft.hasDialog(string(dialog.RestoreFileProgress)))
+	// a restore would have deleted it in the background
+	assert.Never(t, func() bool {
+		_, err := os.Lstat(path)
+		return err != nil
+	}, 200*time.Millisecond, 20*time.Millisecond)
 }

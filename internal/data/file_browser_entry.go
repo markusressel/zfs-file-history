@@ -103,6 +103,12 @@ func (entry *FileBrowserEntry) HasSnapshot() bool {
 	return len(entry.SnapshotFiles) > 0
 }
 
+// CanRestore returns whether the entry can be restored: a snapshot has a version of it. An entry that only exists in
+// the working copy (diff_state.Added) cannot: "restoring" it would delete it, which Delete does after asking.
+func (entry *FileBrowserEntry) CanRestore() bool {
+	return entry != nil && entry.HasSnapshot()
+}
+
 // HasReal indicated whether a real file exists on the dataset for this entry
 // See HasSnapshot if you are looking for a snapshot file.
 func (entry *FileBrowserEntry) HasReal() bool {

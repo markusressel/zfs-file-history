@@ -32,8 +32,8 @@ type Backend interface {
 	// also the ones with the same name of the descendants, all at once.
 	CreateSnapshot(dataset string, name string, recursive bool) error
 	// DestroySnapshot destroys the snapshot (name behind the "@") of the dataset, as the current user. With
-	// recursive also the ones with the same name of the descendants, with dependantClones also their clones.
-	DestroySnapshot(dataset string, name string, recursive bool, dependantClones bool) error
+	// recursive also the ones with the same name of the descendants. Never their clones: it fails if there are any.
+	DestroySnapshot(dataset string, name string, recursive bool) error
 	// CloneSnapshot creates the dataset target from the snapshot with the full name, as the current user.
 	CloneSnapshot(fullName string, target string) error
 	// RollbackSnapshot rolls the dataset back to its snapshot (name behind the "@"), as the current user. With
@@ -73,8 +73,8 @@ type Backend interface {
 	// Release removes the hold with the tag from the snapshots with the given full names.
 	Release(tag string, snapshotNames []string) error
 	// PreviewDestroySnapshots returns what destroying the snapshots (names behind the "@") of the dataset would
-	// destroy and free, without destroying anything.
-	PreviewDestroySnapshots(dataset string, snapshots []string, recursive bool, dependantClones bool) (*DestroyPreview, error)
+	// destroy and free, without destroying anything. It fails if they have clones, like DestroySnapshot.
+	PreviewDestroySnapshots(dataset string, snapshots []string, recursive bool) (*DestroyPreview, error)
 
 	// ListPools returns the listing properties of all pools.
 	ListPools() ([]*PoolListEntry, error)

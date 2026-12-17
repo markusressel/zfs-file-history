@@ -80,6 +80,23 @@ func TestRestoreFileProgressDialog_AbsentFile(t *testing.T) {
 	assert.NoFileExists(t, tempFile)
 }
 
+// Regression: an entry without a version in a snapshot made the dialog panic (it read the first one without a check).
+func TestRestoreFileProgressDialog_WithoutSnapshotFile(t *testing.T) {
+	app, screen, pages, _ := startDialogTestApp(t)
+	realPath := filepath.Join(t.TempDir(), "new.txt")
+	assert.NoError(t, os.WriteFile(realPath, []byte("hello"), 0644))
+	file := &data.FileBrowserEntry{
+		Name:     "new.txt",
+		RealFile: &data.RealFile{Name: "new.txt", Path: realPath},
+	}
+
+	testutil.OnUiThread(t, app, func() {
+		ShowDialogOnPages(app, pages, NewRestoreFileProgressDialog(app, file, false), nil)
+	})
+	testutil.WaitForText(t, app, screen, "nothing to restore", 3*time.Second)
+	assert.FileExists(t, realPath, "nothing is deleted")
+}
+
 // Regression: the dialog kept the height of the description, so only the first line of a longer error was shown.
 func TestRestoreFileProgressDialog_ShowsTheWholeError(t *testing.T) {
 	app, screen, pages, _ := startDialogTestApp(t)

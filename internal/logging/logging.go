@@ -13,7 +13,19 @@ const (
 	LogFilePath     = LoggingRootPath + "/" + LoggingFileName
 )
 
+// logRootPath and logFilePath are where the log is written, replaceable in tests.
+var (
+	logRootPath = LoggingRootPath
+	logFilePath = LogFilePath
+)
+
+// debugEnabled is whether Debug writes to the log (--verbose). Only set at the start, before anything logs, so it is
+// read without a lock.
+var debugEnabled = false
+
+// SetDebugEnabled sets whether Debug messages are written to the log. Must be called before anything logs.
 func SetDebugEnabled(enabled bool) {
+	debugEnabled = enabled
 	pterm.PrintDebugMessages = enabled
 }
 
@@ -27,7 +39,11 @@ func Printfln(format string, a ...interface{}) {
 	// pterm.Printfln(format, a...)
 }
 
+// Debug writes to the log only with --verbose (SetDebugEnabled).
 func Debug(format string, a ...interface{}) {
+	if !debugEnabled {
+		return
+	}
 	writeToLogFile(format, a...)
 	// pterm.Debug.Printfln(format, a...)
 }
@@ -76,19 +92,19 @@ func writeToLogFile(format string, a ...interface{}) {
 }
 
 func openLogFile() *os.File {
-	err := os.MkdirAll(LoggingRootPath, 0777)
+	err := os.MkdirAll(logRootPath, 0777)
 	if err != nil {
 		log.Println(err)
 	}
-	err = os.Chmod(LoggingRootPath, 0777)
+	err = os.Chmod(logRootPath, 0777)
 	if err != nil {
 		log.Println(err)
 	}
-	file, err := os.OpenFile(LogFilePath, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0666)
+	file, err := os.OpenFile(logFilePath, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0666)
 	if err != nil {
 		log.Println(err)
 	}
-	err = os.Chmod(LogFilePath, 0666)
+	err = os.Chmod(logFilePath, 0666)
 	if err != nil {
 		log.Println(err)
 	}

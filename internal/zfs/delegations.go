@@ -271,7 +271,9 @@ type PermissionInfo struct {
 	Description  string
 }
 
-// KnownPermissions are the permissions relevant for zfs-file-history, in display order.
+// KnownPermissions are the permissions the permissions dialog offers to delegate, in display order: those the
+// operations of zfs-file-history need, and diff, which it does not use itself (it compares the files of the snapshot
+// with the working copy), for other tools of the user.
 var KnownPermissions = []PermissionInfo{
 	{PermissionSnapshot, 's', "Create snapshots (also needs mount)"},
 	{PermissionDestroy, 'd', "Destroy snapshots and datasets (also needs mount)"},
@@ -282,5 +284,5 @@ var KnownPermissions = []PermissionInfo{
 	{PermissionCreate, 'n', "Create new descendant datasets (also needs mount)"},
 	{PermissionRollback, 'b', "Roll back to a snapshot (also needs mount)"},
 	{PermissionPromote, 'p', "Promote clones (also needs mount, and promote and mount on the origin)"},
-	{PermissionDiff, 'f', "Show the changed files of a snapshot (zfs diff)"},
+	{PermissionDiff, 'f', "Show the changed files of a snapshot with zfs diff, for other tools (not used by zfs-file-history)"},
 }

@@ -35,10 +35,10 @@ func (NoSystem) ListSnapshotNames(string) ([]string, error)          { return ni
 func (NoSystem) SnapshotProperties(string, []string) map[string]SnapshotProperties {
 	return map[string]SnapshotProperties{}
 }
-func (NoSystem) CreateSnapshot(string, string, bool) error        { return ErrNoSystem }
-func (NoSystem) DestroySnapshot(string, string, bool, bool) error { return ErrNoSystem }
-func (NoSystem) CloneSnapshot(string, string) error               { return ErrNoSystem }
-func (NoSystem) RollbackSnapshot(string, string, bool) error      { return ErrNoSystem }
+func (NoSystem) CreateSnapshot(string, string, bool) error   { return ErrNoSystem }
+func (NoSystem) DestroySnapshot(string, string, bool) error  { return ErrNoSystem }
+func (NoSystem) CloneSnapshot(string, string) error          { return ErrNoSystem }
+func (NoSystem) RollbackSnapshot(string, string, bool) error { return ErrNoSystem }
 func (NoSystem) PreviewDestroyDataset(string, bool) (*DestroyPreview, error) {
 	return nil, ErrNoSystem
 }
@@ -61,7 +61,7 @@ func (NoSystem) PoolsWithoutHeadErrlog([]string) []string     { return nil }
 func (NoSystem) RunPoolAction(PoolAction, string) error       { return ErrNoSystem }
 func (NoSystem) RunDatasetCommand([]string) error             { return ErrNoSystem }
 func (NoSystem) PoolFeatures(string) (*PoolFeatures, error)   { return nil, ErrNoSystem }
-func (NoSystem) PreviewDestroySnapshots(string, []string, bool, bool) (*DestroyPreview, error) {
+func (NoSystem) PreviewDestroySnapshots(string, []string, bool) (*DestroyPreview, error) {
 	return nil, ErrNoSystem
 }
 func (NoSystem) DataErrorStatuses() ([]*PoolStatus, []string, error) { return nil, nil, ErrNoSystem }

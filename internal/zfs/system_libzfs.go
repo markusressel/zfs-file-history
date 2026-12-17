@@ -293,15 +293,8 @@ func (System) CreateSnapshot(dataset string, name string, recursive bool) error 
 	return err
 }
 
-func (System) DestroySnapshot(dataset string, name string, recursive bool, dependantClones bool) error {
-	args := []string{"destroy"}
-	if recursive {
-		args = append(args, "-r")
-	}
-	if dependantClones {
-		args = append(args, "-R")
-	}
-	_, err := runZfs(append(args, dataset+"@"+name)...)
+func (System) DestroySnapshot(dataset string, name string, recursive bool) error {
+	_, err := runZfs(destroySnapshotArgs(dataset, []string{name}, recursive, false)...)
 	return err
 }
 
