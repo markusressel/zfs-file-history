@@ -1,0 +1,23 @@
+# Release and AUR publishing with releasekit (see RELEASING.md).
+
+[project]
+default_branch = "main"
+
+[release]
+# local builds from the tag report the version (CI and the Arch packages pass it explicitly)
+version_files = [{ path = "Justfile", pattern = '^VERSION := "(.*)"$' }]
+commit_message = "chore: set the Justfile version to {version}"
+# the tag comes from publishing the GitHub release draft: a tag pushed by hand makes the Go workflow create a second
+# release
+publish = false
+publish_hint = "publish the GitHub release draft (it creates the tag), then run releasekit aur publish"
+
+[[aur.packages]]
+name = "zfs-file-history"
+dir = "packaging/aur/zfs-file-history"
+files = ["packaging/aur/zfs-file-history.install"]
+
+[[aur.packages]]
+name = "zfs-file-history-git"
+dir = "packaging/aur/zfs-file-history-git"
+files = ["packaging/aur/zfs-file-history.install"]
