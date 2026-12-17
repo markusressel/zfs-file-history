@@ -411,7 +411,42 @@ tview is not thread safe, and it redraws the whole screen. Most UI bugs in this 
 - Commit messages: a short summary in the imperative, sentence case (e.g. "Add a pools page with the health and
   status of the pools"), then a body that explains why.
 - Pull requests: `## Summary` (what and why, grouped by area), `## Notes` (known issues, things not done),
-  `## Test plan` (checkboxes; only check what was actually done). Label `enhancement` or `bug`, used by
-  release-drafter.
+  `## Test plan` (checkboxes; only check what was actually done). Label `enhancement` or `bug`; GitHub sorts the list
+  of pull requests at the end of a release by them (`.github/release.yml`).
+- A pull request with a change users notice adds its entry to `## [Unreleased]` in `CHANGELOG.md` (see "Writing the
+  changelog").
 - The README is short on purpose: a feature checklist, usage, setup. Details belong into the application (shortcut
   bar, command menu).
+
+## Writing the changelog
+
+`CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); its section of a version is the
+text of the GitHub release (releasekit adds icons, absolute links, a footer and the list of pull requests, see
+[RELEASING.md](RELEASING.md)). Write it for someone who uses zfs-file-history and decides whether to update:
+
+- Each entry starts with a bold lead-in, a short noun phrase in sentence case with a period inside the bold, then one
+  to three sentences: what changes for the user, with the key, flag or command in backticks. At most about four lines
+  of 120 characters.
+- What someone must do after the update (run `setup` again, a changed flag) stays complete in the entry.
+- The pull request at the end, as a reference link: `([#163])`, several as `([#12], [#15])`; releasekit adds the
+  definitions in the release. The number exists only once the pull request does: add it in a commit right after
+  `gh pr create`.
+- Under the heading of a released version, before the first `###`, one to three sentences name its highlights.
+- The headings, each at most once per version, in this order: `### Upgrade notes`, `### Added`, `### Changed`,
+  `### Deprecated`, `### Removed`, `### Fixed`, `### Security`. `### Upgrade notes` is for what users must do after
+  updating (a breaking change, see [RELEASING.md](RELEASING.md)); it makes the next version a major one. releasekit
+  refuses other headings.
+- Dependency updates and changes to CI or tests get no entry.
+- An image is optional: for a headline feature users see, e.g. a new page or dialog. Put it on its own line below the
+  entry, indented like the entry's text: `  ![The pools page](assets/releases/2.11.0-pools.webp)`. Keep it small
+  (WebP or PNG, under about 300 KB) in `assets/releases/`: it stays in the git history. A
+  [vhs](https://github.com/charmbracelet/vhs) tape records the terminal reproducibly; keep the tape next to the image.
+
+Example:
+
+```markdown
+### Added
+
+- **A pools page.** `p` opens a page with the health and status of every pool, and the disks of the selected one.
+  ([#120])
+```
