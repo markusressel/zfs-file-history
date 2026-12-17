@@ -7,7 +7,6 @@ default_branch = "main"
 # local builds from the tag report the version (CI and the Arch packages pass it explicitly)
 version_files = [{ path = "Justfile", pattern = '^VERSION := "(.*)"$' }]
 commit_message = "chore: set the Justfile version to {version}"
-changelog = "CHANGELOG.md"
 # publish creates the GitHub release (and so the tag), then waits for this workflow to attach the binaries
 workflow = "go.yml"
 install = "**Install or update:** `yay -S zfs-file-history` from the AUR, or a binary below."

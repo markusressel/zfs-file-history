@@ -14,16 +14,10 @@ Otherwise:
   - who is affected (e.g. "users who ran `zfs-file-history setup` before"),
   - what they have to do (e.g. "run `sudo zfs-file-history setup --history` again").
 
-This section goes into the "### Upgrade notes" of CHANGELOG.md and into the upgrade warning of the Arch packages, so write it for users, not for reviewers.
+This section is copied into the release notes and into the upgrade warning of the Arch packages, so write it for users, not for reviewers.
 -->
 
 None.
-
-## Changelog
-
-<!-- A change users notice adds its entry under "## [Unreleased]" in CHANGELOG.md (see "Writing the changelog" in AGENTS.md). -->
-
-- [ ] Entry added to `CHANGELOG.md` (or nothing users notice)
 
 ## Testing
 
