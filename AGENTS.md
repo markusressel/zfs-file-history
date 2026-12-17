@@ -411,7 +411,23 @@ tview is not thread safe, and it redraws the whole screen. Most UI bugs in this 
 - Commit messages: a short summary in the imperative, sentence case (e.g. "Add a pools page with the health and
   status of the pools"), then a body that explains why.
 - Pull requests: `## Summary` (what and why, grouped by area), `## Notes` (known issues, things not done),
-  `## Test plan` (checkboxes; only check what was actually done). Label `enhancement` or `bug`, used by
-  release-drafter.
+  `## Test plan` (checkboxes; only check what was actually done). Labels and title: see "Release notes".
 - The README is short on purpose: a feature checklist, usage, setup. Details belong into the application (shortcut
   bar, command menu).
+
+## Release notes
+
+The text of a release is written once per release, from the pull requests since the release before (see
+[RELEASING.md](RELEASING.md)). Without written notes, releasekit uses GitHub's generated list of the pull requests,
+sorted into sections by their labels (`.github/release.yml`).
+
+- Write the title of a pull request for users, in sentence case, saying what changes for them (e.g. "Add a pools page
+  with the health and status of the pools"): the notes are written from it, and it is the line in the list of all pull
+  requests.
+- Its labels (`bug`, `enhancement`, `documentation`, `breaking-change`, ...) choose its section in that list.
+- A breaking change describes what users have to do in the "Breaking changes / upgrade notes" section of the pull
+  request. It goes into the notes under `### Upgrade notes`.
+- To write the notes, `releasekit release changes -o /tmp/changes.md` collects the pull requests with their
+  descriptions, and a guide. Write `/tmp/notes.md` as it says: the headings of Keep a Changelog, one entry per change
+  users notice, an image for a visible change where it helps. Check it with `releasekit release notes --notes
+  /tmp/notes.md`.
