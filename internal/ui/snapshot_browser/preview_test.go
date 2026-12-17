@@ -19,9 +19,9 @@ import (
 func (dt *destroyTest) blockPreviews() (release func()) {
 	released := make(chan struct{})
 	preview := previewDestroySnapshots
-	testutil.Replace(dt.t, &previewDestroySnapshots, func(snapshots []*zfs.Snapshot, recursive bool, dependantClones bool) (*zfs.DestroyPreview, error) {
+	testutil.Replace(dt.t, &previewDestroySnapshots, func(snapshots []*zfs.Snapshot, recursive bool) (*zfs.DestroyPreview, error) {
 		<-released
-		return preview(snapshots, recursive, dependantClones)
+		return preview(snapshots, recursive)
 	})
 	testutil.Replace(dt.t, &previewRollback, func(snapshot string) (*zfs.RollbackPreview, error) {
 		<-released

@@ -18,10 +18,9 @@ import (
 )
 
 type destroyCall struct {
-	snapshots       []string
-	recursive       bool
-	dependantClones bool
-	onUiThread      bool
+	snapshots  []string
+	recursive  bool
+	onUiThread bool
 }
 
 type destroyTest struct {
@@ -88,9 +87,9 @@ func newDestroyTest(t *testing.T) *destroyTest {
 		dt.releaseCalls = append(dt.releaseCalls, holdCall{snapshots: names, onUiThread: testutil.IsOnUiThread(dt.app)})
 		return nil
 	})
-	testutil.Replace(t, &previewDestroySnapshots, func(snapshots []*zfs.Snapshot, recursive bool, dependantClones bool) (*zfs.DestroyPreview, error) {
+	testutil.Replace(t, &previewDestroySnapshots, func(snapshots []*zfs.Snapshot, recursive bool) (*zfs.DestroyPreview, error) {
 		dt.mu.Lock()
-		dt.previews = append(dt.previews, destroyCall{fullSnapshotNames(snapshots), recursive, dependantClones, testutil.IsOnUiThread(dt.app)})
+		dt.previews = append(dt.previews, destroyCall{fullSnapshotNames(snapshots), recursive, testutil.IsOnUiThread(dt.app)})
 		err := dt.previewError
 		dt.mu.Unlock()
 		if err != nil {
@@ -102,10 +101,10 @@ func newDestroyTest(t *testing.T) *destroyTest {
 		}
 		return &zfs.DestroyPreview{Destroyed: destroyed, Reclaim: 3 * 1024 * 1024 * 1024}, nil
 	})
-	testutil.Replace(t, &destroySnapshots, func(snapshots []*zfs.Snapshot, recursive bool, dependantClones bool) error {
+	testutil.Replace(t, &destroySnapshots, func(snapshots []*zfs.Snapshot, recursive bool) error {
 		dt.mu.Lock()
 		defer dt.mu.Unlock()
-		dt.destroys = append(dt.destroys, destroyCall{fullSnapshotNames(snapshots), recursive, dependantClones, testutil.IsOnUiThread(dt.app)})
+		dt.destroys = append(dt.destroys, destroyCall{fullSnapshotNames(snapshots), recursive, testutil.IsOnUiThread(dt.app)})
 		return nil
 	})
 
@@ -220,6 +219,8 @@ func TestSnapshotBrowser_DeleteKeyShowsDryRunAndDestroysOnConfirmation(t *testin
 	assert.Equal(t, destroyCall{snapshots: []string{"pool/data@daily-1"}}, destroys[0])
 }
 
+// Regression: the recursive destroy also asked for the dependent clones of the snapshots ("zfs destroy -r -R"), which
+// destroyed the clones wherever they were. The request can no longer ask for them: only for the child datasets.
 func TestSnapshotBrowser_RecursiveDestroyFromTheMenu(t *testing.T) {
 	dt := newDestroyTest(t)
 
@@ -232,7 +233,7 @@ func TestSnapshotBrowser_RecursiveDestroyFromTheMenu(t *testing.T) {
 
 	previews, destroys := dt.calls()
 	require.Len(t, previews, 1)
-	assert.Equal(t, destroyCall{snapshots: []string{"pool/data@daily-1"}, recursive: true, dependantClones: true}, previews[0])
+	assert.Equal(t, destroyCall{snapshots: []string{"pool/data@daily-1"}, recursive: true}, previews[0])
 	assert.Empty(t, destroys)
 	// everything that would be destroyed is listed, e.g. snapshots of child datasets
 	testutil.WaitForText(t, dt.app, dt.screen, "pool/data/child@daily-1", 2*time.Second)
@@ -241,7 +242,47 @@ func TestSnapshotBrowser_RecursiveDestroyFromTheMenu(t *testing.T) {
 	dt.waitForDialog("SuccessDialog")
 	_, destroys = dt.calls()
 	require.Len(t, destroys, 1)
-	assert.Equal(t, destroyCall{snapshots: []string{"pool/data@daily-1"}, recursive: true, dependantClones: true}, destroys[0])
+	assert.Equal(t, destroyCall{snapshots: []string{"pool/data@daily-1"}, recursive: true}, destroys[0])
+}
+
+// Regression: "Destroy all (recursive)" also asked for the dependent clones of the snapshots ("-R").
+func TestSnapshotBrowser_RecursiveDestroyMultiSelection(t *testing.T) {
+	dt := newDestroyTest(t)
+
+	dt.selectAll()
+
+	// multi menu: 1 hold all, 2 destroy all, 3 destroy all (recursive)
+	dt.press(tcell.KeyEnter, 0)
+	dt.waitForDialog("MultiSnapshotActionDialog")
+	dt.press(tcell.KeyRune, '3')
+	dt.press(tcell.KeyEnter, 0)
+	dt.waitForDialog("DestroySnapshotsDialog")
+
+	previews, _ := dt.calls()
+	require.Len(t, previews, 1)
+	assert.True(t, previews[0].recursive)
+	assert.False(t, previews[0].onUiThread)
+
+	dt.confirm()
+	dt.waitForDialog("SuccessDialog")
+	_, destroys := dt.calls()
+	require.Len(t, destroys, 1)
+	assert.ElementsMatch(t, []string{"pool/data@daily-1", "pool/data@daily-2"}, destroys[0].snapshots)
+	assert.True(t, destroys[0].recursive)
+}
+
+// Regression: ctrl+d opened the destroy like d: tcell sets the rune 'd' for KeyCtrlD as well.
+func TestSnapshotBrowser_CtrlDDoesNotDestroy(t *testing.T) {
+	dt := newDestroyTest(t)
+
+	dt.press(tcell.KeyCtrlD, 0)
+	testutil.WaitForUpdates(t, dt.app)
+
+	// the preview is shown at once, before its dry run
+	assert.False(t, dt.hasDialog(string(dialog.PreviewDialogPage)), "no destroy is started")
+	assert.False(t, dt.hasDialog("DestroySnapshotsDialog"))
+	_, destroys := dt.calls()
+	assert.Empty(t, destroys)
 }
 
 func TestSnapshotBrowser_FailedDryRunDestroysNothing(t *testing.T) {

@@ -339,6 +339,8 @@ tview is not thread safe, and it redraws the whole screen. Most UI bugs in this 
 
 - Each component returns its entries (`GetShortcutMap`), shown at the bottom for the focused component. Entries with
   `Run` are also commands of the command menu; `OnlyInMenu` entries are not shown at the bottom.
+- Key handlers compare a rune only together with `key == tcell.KeyRune`: tcell gives `ctrl+d` the rune `d`, so
+  `ctrl+d` acted like `d` (`TestRunesAreOnlyReadForTypedCharacters`).
 - Key names follow `shortcut_helper/key_names.go` (characters as typed, named keys capitalized, modifiers lowercase:
   `ctrl+f`, `shift+⭾`, `F2`). `TestShortcutStyle` checks all of them in the code, including that they can be pressed.
 - The entries at the bottom are clickable: a click sends the key event of the entry (`keyEvent`) to the application,

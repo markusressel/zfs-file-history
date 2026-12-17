@@ -13,7 +13,7 @@ started it in last time, it continues the last session (see [`restoreSession`](.
 |---|---|
 | `--fresh` | Start in the path or the current folder, without continuing the last session |
 | `-c`, `--config <file>` | Read this configuration file instead of searching for one (see [Configuration](../configuration/index.md)) |
-| `-v`, `--verbose` | Only with `version`: more output (see below) |
+| `-v`, `--verbose` | Write debug messages to the [log file](files.md#log-file); with `version`, more output (see below) |
 | `--no-color` | No colors in what it prints outside the application, e.g. errors and the output of `version` |
 | `--no-style` | No colors or other styles in what it prints outside the application |
 | `-h`, `--help` | The help of the command |

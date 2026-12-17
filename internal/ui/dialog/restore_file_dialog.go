@@ -43,12 +43,17 @@ func restoreQuestion(file *data.FileBrowserEntry) string {
 	return fmt.Sprintf("Restore '%s'?", file.Name)
 }
 
+// buildRestoreDialogOptions returns the ways to restore the file. None for an entry without a version in a snapshot
+// (see data.FileBrowserEntry.CanRestore): restoring it would delete it.
 func buildRestoreDialogOptions(file *data.FileBrowserEntry) []*DialogOption {
 	dialogOptions := []*DialogOption{
 		{
 			Id:   DialogCloseActionId,
 			Name: localization.LocalizationCommonClose,
 		},
+	}
+	if !file.CanRestore() {
+		return dialogOptions
 	}
 
 	if file.Type == data.Directory {

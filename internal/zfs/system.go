@@ -310,21 +310,26 @@ func (System) Release(tag string, snapshotNames []string) error {
 	return err
 }
 
-func (System) PreviewDestroySnapshots(dataset string, snapshots []string, recursive bool, dependantClones bool) (*DestroyPreview, error) {
-	args := []string{"destroy", "-n", "-v", "-p"}
-	if recursive {
-		args = append(args, "-r")
-	}
-	if dependantClones {
-		args = append(args, "-R")
-	}
-	args = append(args, dataset+"@"+strings.Join(snapshots, ","))
-
-	output, err := runZfs(args...)
+func (System) PreviewDestroySnapshots(dataset string, snapshots []string, recursive bool) (*DestroyPreview, error) {
+	output, err := runZfs(destroySnapshotArgs(dataset, snapshots, recursive, true)...)
 	if err != nil {
 		return nil, err
 	}
 	return parseDestroyPreview(output, true)
+}
+
+// destroySnapshotArgs returns the arguments of zfs for destroying the snapshots (names behind the "@") of the
+// dataset, with dryRun only for listing what would be destroyed ("-nvp"). Never "-R", which would also destroy the
+// clones of the snapshots, wherever they are: zfs refuses snapshots with clones instead.
+func destroySnapshotArgs(dataset string, snapshots []string, recursive bool, dryRun bool) []string {
+	args := []string{"destroy"}
+	if dryRun {
+		args = append(args, "-n", "-v", "-p")
+	}
+	if recursive {
+		args = append(args, "-r")
+	}
+	return append(args, dataset+"@"+strings.Join(snapshots, ","))
 }
 
 func (System) RollbackSnapshot(dataset string, name string, destroyNewer bool) error {

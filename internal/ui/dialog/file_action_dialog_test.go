@@ -125,6 +125,42 @@ func TestBuildFileDialogOptions_DeletedFile_AlwaysHasCloseLast(t *testing.T) {
 	)
 }
 
+// Regression: an entry the snapshot does not have could be "restored", which deleted it: a folder with all its
+// content, also with "Restore directory only". Deleting it is offered as Delete, which asks.
+func TestBuildFileDialogOptions_AddedEntryCannotBeRestored(t *testing.T) {
+	file := &data.FileBrowserEntry{
+		Name:      "new.txt",
+		RealFile:  &data.RealFile{Name: "new.txt"},
+		Type:      data.File,
+		DiffState: diff_state.Added,
+	}
+	assert.Equal(t,
+		[]DialogActionId{
+			FileDialogShowHistoryActionId,
+			FileDialogCreateSnapshotDialogActionId,
+			FileDialogDeleteDialogActionId,
+			DialogCloseActionId,
+		},
+		optionIds(buildFileDialogOptions(file)),
+	)
+
+	directory := &data.FileBrowserEntry{
+		Name:      "new",
+		RealFile:  &data.RealFile{Name: "new"},
+		Type:      data.Directory,
+		DiffState: diff_state.Added,
+	}
+	assert.Equal(t,
+		[]DialogActionId{
+			FileDialogShowHistoryActionId,
+			FileDialogCreateSnapshotDialogActionId,
+			FileDialogDeleteDialogActionId,
+			DialogCloseActionId,
+		},
+		optionIds(buildFileDialogOptions(directory)),
+	)
+}
+
 func optionIds(options []*DialogOption) []DialogActionId {
 	result := make([]DialogActionId, 0, len(options))
 	for _, option := range options {

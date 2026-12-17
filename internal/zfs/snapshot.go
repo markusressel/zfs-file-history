@@ -445,9 +445,9 @@ func (s *Snapshot) SuggestCloneName() string {
 	return fmt.Sprintf("%s-%s", datasetName, snapshotName)
 }
 
-func (s *Snapshot) Destroy(recursive bool, dependantClones bool) error {
+func (s *Snapshot) Destroy(recursive bool) error {
 	ds := s.ParentDataset
-	return ds.DestroySnapshot(s.Name, recursive, dependantClones)
+	return ds.DestroySnapshot(s.Name, recursive)
 }
 
 // SnapshotProperties are the properties of a snapshot shown by the application, see Backend.SnapshotProperties.

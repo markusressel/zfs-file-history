@@ -428,28 +428,28 @@ func (datasetBrowser *DatasetBrowserComponent) setupTable() {
 			datasetBrowser.openColumnSelectionDialog()
 			return nil
 		}
-		if event.Rune() == 'u' {
+		if key == tcell.KeyRune && event.Rune() == 'u' {
 			datasetBrowser.ToggleHideUnmounted()
 			return nil
 		}
-		if event.Rune() == 't' {
+		if key == tcell.KeyRune && event.Rune() == 't' {
 			datasetBrowser.ToggleTreeView()
 			return nil
 		}
-		if event.Rune() == 'p' && datasetBrowser.tableContainer.GetSelectedEntry() != nil {
+		if key == tcell.KeyRune && event.Rune() == 'p' && datasetBrowser.tableContainer.GetSelectedEntry() != nil {
 			datasetBrowser.openPermissionsDialog(datasetBrowser.tableContainer.GetSelectedEntry())
 			return nil
 		}
-		if event.Rune() == 'e' && datasetBrowser.tableContainer.GetSelectedEntry() != nil {
+		if key == tcell.KeyRune && event.Rune() == 'e' && datasetBrowser.tableContainer.GetSelectedEntry() != nil {
 			datasetBrowser.openPropertiesDialog(datasetBrowser.tableContainer.GetSelectedEntry())
 			return nil
 		}
-		if event.Rune() == 'h' && datasetBrowser.tableContainer.GetSelectedEntry() != nil && datasetBrowser.onShowHistory != nil {
+		if key == tcell.KeyRune && event.Rune() == 'h' && datasetBrowser.tableContainer.GetSelectedEntry() != nil && datasetBrowser.onShowHistory != nil {
 			datasetBrowser.onShowHistory(datasetBrowser.tableContainer.GetSelectedEntry().Name)
 			return nil
 		}
 
-		if datasetBrowser.treeView && datasetBrowser.handleTreeKey(event.Rune()) {
+		if datasetBrowser.treeView && key == tcell.KeyRune && datasetBrowser.handleTreeKey(event.Rune()) {
 			return nil
 		}
 		if datasetBrowser.tableContainer.GetSelectedEntry() != nil && key == tcell.KeyEnter {

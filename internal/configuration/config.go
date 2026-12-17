@@ -1,6 +1,8 @@
 package configuration
 
 import (
+	"errors"
+	"fmt"
 	"os"
 	path2 "path"
 	"zfs-file-history/internal/logging"
@@ -20,11 +22,16 @@ type Configuration struct {
 
 var CurrentConfig Configuration
 
+// configFileGiven is whether InitConfig got the path of a config file (--config) instead of searching for one: a
+// given file must exist, a searched one may be missing.
+var configFileGiven bool
+
 // InitConfig reads in config file and ENV variables if set.
 func InitConfig(cfgFile string) {
 	viper.SetConfigName("zfs-file-history")
 
-	if cfgFile != "" {
+	configFileGiven = cfgFile != ""
+	if configFileGiven {
 		// Use config file from the flag.
 		viper.SetConfigFile(cfgFile)
 	} else {
@@ -78,10 +85,18 @@ func setDefaultValues() {
 	viper.SetDefault("Profiling.Port", 6060)
 }
 
-// DetectAndReadConfigFile detects the path of the first existing config file
-func DetectAndReadConfigFile() string {
-	_ = readInConfig()
-	return viper.ConfigFileUsed()
+// DetectAndReadConfigFile reads the config file given with --config, or the first one found in the search paths of
+// InitConfig, and returns its path. Finding none while searching is no error (the defaults are used), but a given file
+// that is missing or a file that cannot be parsed is: starting with the defaults instead would hide the mistake.
+func DetectAndReadConfigFile() (string, error) {
+	err := readInConfig()
+	if err != nil {
+		var notFound viper.ConfigFileNotFoundError
+		if configFileGiven || !errors.As(err, &notFound) {
+			return viper.ConfigFileUsed(), fmt.Errorf("couldn't read the configuration file: %w", err)
+		}
+	}
+	return viper.ConfigFileUsed(), nil
 }
 
 // readInConfig reads and parses the config file

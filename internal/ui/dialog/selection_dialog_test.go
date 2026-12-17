@@ -170,8 +170,9 @@ func TestNewMultiSnapshotActionDialog(t *testing.T) {
 func TestNewRestoreFileDialog(t *testing.T) {
 	app, _ := testutil.NewApp()
 	file := &data.FileBrowserEntry{
-		Name: "test.txt",
-		Type: data.File,
+		Name:          "test.txt",
+		Type:          data.File,
+		SnapshotFiles: []*data.SnapshotFile{{}},
 	}
 
 	d := NewRestoreFileDialog(app, file, nil, nil)
@@ -183,14 +184,29 @@ func TestNewRestoreFileDialog(t *testing.T) {
 	assert.Equal(t, DialogCloseActionId, opts[1].Id)
 
 	dir := &data.FileBrowserEntry{
-		Name: "test-dir",
-		Type: data.Directory,
+		Name:          "test-dir",
+		Type:          data.Directory,
+		SnapshotFiles: []*data.SnapshotFile{{}},
 	}
 	optsDir := buildRestoreDialogOptions(dir)
 	assert.Len(t, optsDir, 3)
 	assert.Equal(t, RestoreFileDialogRestoreRecursiveActionId, optsDir[0].Id)
 	assert.Equal(t, RestoreFileDialogRestoreFileActionId, optsDir[1].Id)
 	assert.Equal(t, DialogCloseActionId, optsDir[2].Id)
+}
+
+// Regression: an entry the snapshot does not have was "restored" by deleting it, a folder with all its content, also
+// with "Restore directory only".
+func TestNewRestoreFileDialog_AddedEntryHasNothingToRestore(t *testing.T) {
+	for _, entryType := range []data.FileBrowserEntryType{data.File, data.Directory} {
+		entry := &data.FileBrowserEntry{
+			Name:      "new",
+			Type:      entryType,
+			RealFile:  &data.RealFile{Name: "new"},
+			DiffState: diff_state.Added,
+		}
+		assert.Equal(t, []DialogActionId{DialogCloseActionId}, optionIds(buildRestoreDialogOptions(entry)))
+	}
 }
 
 func TestSelectionDialog_StopLoadingRestoresOptionText(t *testing.T) {

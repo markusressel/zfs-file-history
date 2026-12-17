@@ -333,7 +333,7 @@ func (snapshotBrowser *SnapshotBrowserComponent) onLoadError(err error) {
 func (snapshotBrowser *SnapshotBrowserComponent) setupTable() {
 	snapshotBrowser.tableContainer.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
 		key := event.Key()
-		if key == tcell.KeyF2 || (event.Modifiers()&tcell.ModShift != 0 && (event.Rune() == 'C' || event.Rune() == 'c')) {
+		if key == tcell.KeyF2 || (key == tcell.KeyRune && event.Modifiers()&tcell.ModShift != 0 && (event.Rune() == 'C' || event.Rune() == 'c')) {
 			snapshotBrowser.openColumnSelectionDialog()
 			return nil
 		}
@@ -349,7 +349,7 @@ func (snapshotBrowser *SnapshotBrowserComponent) setupTable() {
 					snapshotBrowser.emit(RequestHistoryEvent{Entry: target, Snapshot: snapshotBrowser.GetSelection()})
 					return nil
 				}
-			} else if event.Rune() == 'd' || key == tcell.KeyDelete {
+			} else if (key == tcell.KeyRune && event.Rune() == 'd') || key == tcell.KeyDelete {
 				currentSelection := snapshotBrowser.GetSelection()
 				if currentSelection != nil {
 					snapshotBrowser.openDeleteDialog(currentSelection)
@@ -861,7 +861,7 @@ func (snapshotBrowser *SnapshotBrowserComponent) newActionDialog(selection *data
 			return
 		case dialog.SnapshotDialogDestroySnapshotRecursivelyActionId:
 			snapshotBrowser.previewAndConfirmDestroy(&destroyRequest{entries: []*data.SnapshotBrowserEntry{selection},
-				recursive: true, dependantClones: true})
+				recursive: true})
 			return
 		case dialog.SnapshotDialogRollbackActionId:
 			// nothing is rolled back yet, the confirmation does that
@@ -959,7 +959,7 @@ func (snapshotBrowser *SnapshotBrowserComponent) newMultiActionDialog(entries []
 			// nothing is destroyed yet, the confirmation does that
 			snapshotBrowser.previewAndConfirmDestroy(&destroyRequest{entries: entries})
 		case dialog.MultiSnapshotDialogDestroySnapshotRecursivelyActionId:
-			snapshotBrowser.previewAndConfirmDestroy(&destroyRequest{entries: entries, recursive: true, dependantClones: true})
+			snapshotBrowser.previewAndConfirmDestroy(&destroyRequest{entries: entries, recursive: true})
 		}
 	}
 
@@ -1003,9 +1003,8 @@ func formatDestroyCheck(request *destroyRequest) string {
 
 // destroyRequest describes which snapshots to destroy and how, captured on the UI thread.
 type destroyRequest struct {
-	entries         []*data.SnapshotBrowserEntry
-	recursive       bool
-	dependantClones bool
+	entries   []*data.SnapshotBrowserEntry
+	recursive bool
 }
 
 func (r *destroyRequest) snapshots() []*zfs.Snapshot {
@@ -1026,15 +1025,15 @@ func (r *destroyRequest) preview() (*zfs.DestroyPreview, error) {
 	if len(holds) > 0 {
 		return nil, heldSnapshotsError(holds)
 	}
-	return previewDestroySnapshots(r.snapshots(), r.recursive, r.dependantClones)
+	return previewDestroySnapshots(r.snapshots(), r.recursive)
 }
 
 // previewDestroySnapshots and destroySnapshots are replaceable in tests, so tests never destroy anything.
 var (
 	previewDestroySnapshots = zfs.PreviewDestroySnapshots
-	destroySnapshots        = func(snapshots []*zfs.Snapshot, recursive bool, dependantClones bool) error {
+	destroySnapshots        = func(snapshots []*zfs.Snapshot, recursive bool) error {
 		for _, snapshot := range snapshots {
-			if err := snapshot.Destroy(recursive, dependantClones); err != nil {
+			if err := snapshot.Destroy(recursive); err != nil {
 				return err
 			}
 		}
@@ -1069,7 +1068,7 @@ func (snapshotBrowser *SnapshotBrowserComponent) showDestroyConfirmation(request
 		if action != dialog.DestroySnapshotsDialogDestroyActionId {
 			return nil
 		}
-		return destroySnapshots(snapshots, request.recursive, request.dependantClones)
+		return destroySnapshots(snapshots, request.recursive)
 	}
 
 	onComplete := func(d *dialog.SelectionDialog, option *dialog.DialogOption, err error) {

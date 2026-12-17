@@ -527,3 +527,51 @@ func TestSystemArgs(t *testing.T) {
 	assert.Equal(t, []string{"rollback", "-r", "pool/data@a"}, rollbackArgs("pool/data", "a", true))
 	assert.Equal(t, []string{"rollback", "pool/data@a"}, rollbackArgs("pool/data", "a", false))
 }
+
+// Regression: destroying a snapshot recursively used "-R", which also destroyed its clones, wherever they were.
+func TestDestroySnapshotArgs(t *testing.T) {
+	assert.Equal(t, []string{"destroy", "-n", "-v", "-p", "-r", "pool/data@a,b"}, destroySnapshotArgs("pool/data", []string{"a", "b"}, true, true))
+	assert.Equal(t, []string{"destroy", "-n", "-v", "-p", "pool/data@a"}, destroySnapshotArgs("pool/data", []string{"a"}, false, true))
+	assert.Equal(t, []string{"destroy", "-r", "pool/data@a"}, destroySnapshotArgs("pool/data", []string{"a"}, true, false))
+	assert.Equal(t, []string{"destroy", "pool/data@a"}, destroySnapshotArgs("pool/data", []string{"a"}, false, false))
+	for _, recursive := range []bool{true, false} {
+		for _, dryRun := range []bool{true, false} {
+			assert.NotContains(t, destroySnapshotArgs("pool/data", []string{"a"}, recursive, dryRun), "-R")
+		}
+	}
+}
+
+// snapshotCloneBackend refuses to destroy snapshots like zfs does for a snapshot with clones.
+type snapshotCloneBackend struct {
+	actionBackend
+}
+
+// snapshotCloneError is what zfs prints for "zfs destroy -nvpr pool/data@a" if the snapshot has clones.
+const snapshotCloneError = "cannot destroy 'pool/data@a': snapshot has dependent clones\n" +
+	"use '-R' to destroy the following datasets:\npool/clone/child\npool/clone"
+
+func (b *snapshotCloneBackend) PreviewDestroySnapshots(string, []string, bool) (*DestroyPreview, error) {
+	return nil, errors.New(snapshotCloneError)
+}
+
+func (b *snapshotCloneBackend) DestroySnapshot(string, string, bool) error {
+	return errors.New(snapshotCloneError)
+}
+
+func TestDestroySnapshots_ExplainsClones(t *testing.T) {
+	testutil.Replace[Backend](t, &backend, &snapshotCloneBackend{})
+	stubPermissions(t, Identity{Name: "root", Uid: "0"}, "")
+	want := "cannot destroy the snapshot: it has clones, destroy or promote them first:\n  pool/clone/child\n  pool/clone"
+
+	_, err := PreviewDestroySnapshots([]*Snapshot{{FullName: "pool/data@a"}}, true)
+	require.Error(t, err)
+	assert.Equal(t, want, err.Error(), "-R is never suggested")
+
+	err = (&Dataset{name: "pool/data", nameResolved: true}).DestroySnapshot("a", true)
+	require.Error(t, err)
+	assert.Equal(t, want, err.Error())
+
+	other := errors.New("dataset is busy")
+	assert.Same(t, other, explainDependentClones(other, "destroy the snapshot"))
+	assert.NoError(t, explainDependentClones(nil, "destroy the snapshot"))
+}

@@ -174,7 +174,7 @@ func TestSnapshotPermissionGaps(t *testing.T) {
 func TestPreviewDestroySnapshots_ChecksPermissionsFirst(t *testing.T) {
 	stubPermissions(t, alice, testDelegations)
 
-	_, err := PreviewDestroySnapshots([]*Snapshot{{FullName: "pool/data@a"}, {FullName: "pool/data@b"}}, false, false)
+	_, err := PreviewDestroySnapshots([]*Snapshot{{FullName: "pool/data@a"}, {FullName: "pool/data@b"}}, false)
 
 	var missing *MissingPermissionsError
 	require.ErrorAs(t, err, &missing, "the dry run is not started (it would succeed without permissions)")

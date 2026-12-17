@@ -261,10 +261,10 @@ func (fileBrowser *FileBrowserComponent) setupTable() {
 		}
 
 		if event.Modifiers()&tcell.ModCtrl != 0 {
-			switch {
-			case event.Rune() == 'r':
+			switch key {
+			case tcell.KeyCtrlR:
 				openRestoreDialogOnCurrentSelection(fileBrowser)
-			case event.Rune() == 'd':
+			case tcell.KeyCtrlD:
 				openDeleteDialogOnCurrentSelection(fileBrowser)
 			}
 
@@ -638,8 +638,7 @@ func (fileBrowser *FileBrowserComponent) openRestoreDialog(selection *data.FileB
 	if selection == nil {
 		return
 	}
-	canRestore := selection.HasSnapshot() || (selection.DiffState != diff_state.Equal && selection.DiffState != diff_state.Unknown)
-	if !canRestore {
+	if !selection.CanRestore() {
 		return
 	}
 
@@ -1133,15 +1132,9 @@ func (fileBrowser *FileBrowserComponent) entriesAreCurrent() bool {
 // runRestoreFileAction shows the restore progress dialog, which runs the restore in the background.
 // Must be called on the UI thread.
 func (fileBrowser *FileBrowserComponent) runRestoreFileAction(entry *data.FileBrowserEntry, recursive bool) error {
-	// If the file is absent in the snapshot, create a dummy SnapshotFile referencing the current snapshot.
-	if len(entry.SnapshotFiles) == 0 && fileBrowser.currentSnapshot != nil {
-		entry.SnapshotFiles = []*data.SnapshotFile{
-			{
-				Path:         "", // empty path indicates absent in snapshot
-				OriginalPath: entry.GetRealPath(),
-				Snapshot:     fileBrowser.currentSnapshot.Snapshot,
-			},
-		}
+	// An entry without a version in a snapshot is never "restored": that deleted it, see CanRestore.
+	if !entry.CanRestore() {
+		return nil
 	}
 
 	d := dialog.NewRestoreFileProgressDialog(fileBrowser.application, entry, recursive)

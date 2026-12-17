@@ -46,7 +46,7 @@ func validateFileBrowser(fileBrowser FileBrowserConfig) error {
 	}
 
 	switch fileBrowser.FilterOnDirectoryChange {
-	// empty means the default (keep)
+	// Empty means the default (clear), see FileBrowserConfig.KeepsFilterOnDirectoryChange.
 	case "", FileBrowserFilterOnDirectoryChangeKeep, FileBrowserFilterOnDirectoryChangeClear:
 		return nil
 	default:

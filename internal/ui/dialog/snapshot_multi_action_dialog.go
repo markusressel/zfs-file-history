@@ -57,7 +57,7 @@ func NewMultiSnapshotActionDialog(
 		&DialogOption{
 			Id:          MultiSnapshotDialogDestroySnapshotRecursivelyActionId,
 			Name:        "💥 Destroy all (recursive)",
-			Description: "Destroy the selected snapshots and the ones of the same names of the child datasets",
+			Description: "Destroy the selected snapshots and the ones of the same names of the child datasets, never their clones",
 			Severity:    DialogSeverityDanger,
 		},
 		&DialogOption{

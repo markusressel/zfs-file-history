@@ -365,7 +365,7 @@ func (o *FileHistoryOverlay) createLayout() *tview.Flex {
 func (o *FileHistoryOverlay) setupInputCaptures() {
 	o.tableContainer.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
 		key := event.Key()
-		runeChar := event.Rune()
+		runeChar := typedRune(event)
 
 		if key == tcell.KeyEscape {
 			o.Close()
@@ -408,7 +408,7 @@ func (o *FileHistoryOverlay) setupInputCaptures() {
 
 	o.diffView.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
 		key := event.Key()
-		runeChar := event.Rune()
+		runeChar := typedRune(event)
 
 		if key == tcell.KeyEscape {
 			o.Close()
@@ -971,4 +971,13 @@ func (o *FileHistoryOverlay) copyDiffToClipboard() {
 			})
 		})
 	}
+}
+
+// typedRune returns the character typed with the key event, 0 for other keys: tcell also sets a rune for keys typed
+// with ctrl (e.g. 'd' for ctrl+d), which must not act like the character.
+func typedRune(event *tcell.EventKey) rune {
+	if event.Key() != tcell.KeyRune {
+		return 0
+	}
+	return event.Rune()
 }

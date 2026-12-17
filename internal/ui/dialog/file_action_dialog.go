@@ -44,7 +44,9 @@ func NewFileActionDialog(
 func buildFileDialogOptions(file *data.FileBrowserEntry) []*DialogOption {
 	var dialogOptions []*DialogOption
 
-	canRestore := file.HasSnapshot() || (file.DiffState != diff_state.Equal && file.DiffState != diff_state.Unknown)
+	// an entry the snapshot does not have may still have older versions in other snapshots
+	hasHistory := file.HasSnapshot() || (file.DiffState != diff_state.Equal && file.DiffState != diff_state.Unknown)
+	canRestore := file.CanRestore()
 	switch {
 	case file.Type == data.Directory:
 		// also interesting if the directory did not change compared to the snapshot
@@ -66,17 +68,20 @@ func buildFileDialogOptions(file *data.FileBrowserEntry) []*DialogOption {
 				Severity:    DialogSeverityWarning,
 			})
 		}
-	case file.Type == data.File && canRestore:
+	case file.Type == data.File && hasHistory:
 		dialogOptions = append(dialogOptions, &DialogOption{
 			Id:          FileDialogShowHistoryActionId,
 			Name:        "📜 Browse history / versions",
 			Description: "Browse all versions of the file in the snapshots and their changes",
-		}, &DialogOption{
-			Id:          FileDialogRestoreFileActionId,
-			Name:        "♻️ Restore file",
-			Description: "Replace the file with its version in the snapshot",
-			Severity:    DialogSeverityWarning,
 		})
+		if canRestore {
+			dialogOptions = append(dialogOptions, &DialogOption{
+				Id:          FileDialogRestoreFileActionId,
+				Name:        "♻️ Restore file",
+				Description: "Replace the file with its version in the snapshot",
+				Severity:    DialogSeverityWarning,
+			})
+		}
 	}
 
 	dialogOptions = append(dialogOptions, &DialogOption{

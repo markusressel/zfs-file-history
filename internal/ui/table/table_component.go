@@ -326,7 +326,7 @@ func (c *RowSelectionTable[T]) createLayout() {
 			}
 
 			// current selection is on DATA row
-			if event.Rune() == SpaceRune {
+			if key == tcell.KeyRune && event.Rune() == SpaceRune {
 				currentEntry := c.GetSelectedEntry()
 				c.toggleMultiSelection(currentEntry)
 			}

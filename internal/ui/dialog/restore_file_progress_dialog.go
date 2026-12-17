@@ -72,9 +72,10 @@ func NewRestoreFileProgressDialog(application *tview.Application, fileSelection 
 func (d *RestoreFileProgressDialog) createLayout() {
 	dialogTitle := " ♻️ Restore "
 
-	fileToRestore := d.fileSelection.SnapshotFiles[0]
-
-	text := fmt.Sprintf("Restoring '%s' from snapshot '%s'", d.fileSelection.Name, fileToRestore.Snapshot.Name)
+	text := fmt.Sprintf("Restoring '%s'", d.fileSelection.Name)
+	if snapshotFile := d.snapshotFile(); snapshotFile != nil && snapshotFile.Snapshot != nil {
+		text = fmt.Sprintf("Restoring '%s' from snapshot '%s'", d.fileSelection.Name, snapshotFile.Snapshot.Name)
+	}
 	descriptionTextView := tview.NewTextView().SetText(text).SetWordWrap(true)
 	d.descriptionTextView = descriptionTextView
 
@@ -141,7 +142,7 @@ func (d *RestoreFileProgressDialog) createLayout() {
 	dialog := createResizingModal(dialogTitle, progressLayout, func() DialogSizeConstraints { return d.sizeConstraints })
 	dialog.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
 		if d.isRunning {
-			if event.Key() == tcell.KeyEscape || event.Rune() == 'q' {
+			if event.Key() == tcell.KeyEscape || (event.Key() == tcell.KeyRune && event.Rune() == 'q') {
 				d.cancelRestore()
 			}
 			// the dialog stays until the restore stopped, so it tells what was restored
@@ -181,13 +182,25 @@ func (d *RestoreFileProgressDialog) cancelRestore() {
 	d.actionsHelpTextView.SetText(uiutil.CreateAttentionText("Cancelling…"))
 }
 
+// snapshotFile returns the version of the file to restore, nil if there is none.
+func (d *RestoreFileProgressDialog) snapshotFile() *data.SnapshotFile {
+	if len(d.fileSelection.SnapshotFiles) == 0 {
+		return nil
+	}
+	return d.fileSelection.SnapshotFiles[0]
+}
+
 func (d *RestoreFileProgressDialog) runAction(recursive bool) {
 	ctx, cancel := context.WithCancel(context.Background())
 	d.cancel = cancel
 	go func() {
 		defer close(d.done)
 		defer cancel()
-		snapshotFile := d.fileSelection.SnapshotFiles[0]
+		snapshotFile := d.snapshotFile()
+		if snapshotFile == nil {
+			d.finish(errors.New("nothing to restore: no snapshot has a version of it"))
+			return
+		}
 		d.finish(d.restore(ctx, snapshotFile.Snapshot, snapshotFile.Path, snapshotFile.OriginalPath, recursive))
 	}()
 

@@ -17,10 +17,10 @@ type DestroyPreview struct {
 }
 
 // PreviewDestroySnapshots does a dry run of destroying the given snapshots, with the same flags as
-// Snapshot.Destroy(recursive, dependantClones). All snapshots must belong to the same dataset, so the space that
+// Snapshot.Destroy(recursive). It fails if any of them has clones, which are never destroyed with them. All snapshots must belong to the same dataset, so the space that
 // would be freed by destroying them together is reported (which can be more than the sum of the single snapshots).
 // This spawns zfs processes, so it must not be called on the UI thread.
-func PreviewDestroySnapshots(snapshots []*Snapshot, recursive bool, dependantClones bool) (*DestroyPreview, error) {
+func PreviewDestroySnapshots(snapshots []*Snapshot, recursive bool) (*DestroyPreview, error) {
 	dataset, names, err := destroyTarget(snapshots)
 	if err != nil {
 		return nil, err
@@ -32,7 +32,35 @@ func PreviewDestroySnapshots(snapshots []*Snapshot, recursive bool, dependantClo
 	}); err != nil {
 		return nil, err
 	}
-	return backend.PreviewDestroySnapshots(dataset, names, recursive, dependantClones)
+	preview, err := backend.PreviewDestroySnapshots(dataset, names, recursive)
+	if err != nil {
+		return nil, explainDependentClones(err, destroyAction(len(snapshots)))
+	}
+	return preview, nil
+}
+
+// dependentClonesHint is the line of zfs before the datasets that depend on a snapshot to destroy, see
+// explainDependentClones.
+const dependentClonesHint = "use '-R' to destroy the following datasets:"
+
+// explainDependentClones replaces the refusal of zfs to destroy snapshots that have clones, which suggests "-R", with
+// the clones and what to do about them: the application never uses "-R", it would destroy the clones wherever they
+// are. Other errors are returned as they are.
+func explainDependentClones(err error, action string) error {
+	if err == nil {
+		return nil
+	}
+	_, dependents, found := strings.Cut(err.Error(), dependentClonesHint)
+	if !found {
+		return err
+	}
+	var clones []string
+	for _, line := range strings.Split(dependents, "\n") {
+		if name := strings.TrimSpace(line); name != "" {
+			clones = append(clones, name)
+		}
+	}
+	return fmt.Errorf("cannot %s: it has clones, destroy or promote them first:%s", action, formatNames(clones))
 }
 
 // destroyPermissions are the permissions needed to destroy snapshots.

@@ -73,7 +73,7 @@ func NewSnapshotActionDialog(
 		&DialogOption{
 			Id:          SnapshotDialogDestroySnapshotRecursivelyActionId,
 			Name:        fmt.Sprintf("💥 Destroy (recursive) '%s'", snapshot.Snapshot.Name),
-			Description: "Destroy the snapshot and the ones of the same name of the child datasets",
+			Description: "Destroy the snapshot and the ones of the same name of the child datasets, never their clones",
 			Severity:    DialogSeverityDanger,
 		},
 		&DialogOption{
