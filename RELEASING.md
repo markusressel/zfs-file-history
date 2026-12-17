@@ -8,8 +8,8 @@ zfs-file-history follows [semantic versioning](https://semver.org/):
 
 ## During development: breaking changes
 
-The release notes are GitHub's list of the pull requests since the release before, sorted by their labels (see
-"Release notes" in [AGENTS.md](AGENTS.md)), so the title of a pull request is written for users.
+The release notes are written from the pull requests (see "Release notes" in [AGENTS.md](AGENTS.md)), so the title
+and description of a pull request are written for users.
 
 A change is breaking if an existing user may notice it after upgrading without changing anything: config semantics or
 defaults, CLI flags, output or exit codes, key bindings, the saved UI state, the sudoers rules installed by `setup`,
@@ -23,13 +23,18 @@ or which ZFS versions are supported. For a breaking change:
 
 The steps use releasekit, the maintainer's release tool, configured by [`releasekit.toml`](releasekit.toml).
 
-1. **Collect the upgrade notes.** List the merged PRs labeled `breaking-change` since the last release:
+1. **Write the release notes.** Collect the changes since the last release:
 
    ```shell
-   gh pr list --state merged --label breaking-change --search "merged:>$(git log -1 --format=%cI $(git describe --tags --abbrev=0))"
+   releasekit release changes -o /tmp/changes.md
    ```
 
-   Read their "Breaking changes / upgrade notes" sections; they go into the release notes in step 4.
+   It lists the merged pull requests with their labels and descriptions (dependency updates by title only), the
+   commits without a pull request, and a guide for the notes. Write `/tmp/notes.md` from it, by hand or with an AI
+   assistant: a few sentences on the highlights, then `### Upgrade notes` (from the "Breaking changes / upgrade notes"
+   of the pull requests labeled `breaking-change`), `### Added`, `### Fixed` and the other headings of Keep a
+   Changelog that apply. `releasekit release notes --notes /tmp/notes.md` shows how the release will look. Without
+   notes, the release gets GitHub's generated list of the pull requests.
 
 2. **Add an upgrade warning for the Arch packages** if there are upgrade notes. Append an entry for the new version
    at the end of the notes in [`packaging/aur/zfs-file-history.install`](packaging/aur/zfs-file-history.install):
@@ -55,12 +60,11 @@ The steps use releasekit, the maintainer's release tool, configured by [`release
 4. **Publish the release**, on an Arch Linux machine with your AUR SSH key:
 
    ```shell
-   releasekit release publish 3.0.0 --edit
+   releasekit release publish 3.0.0 --notes /tmp/notes.md
    ```
 
-   It opens GitHub's generated release notes (the pull requests since the last release, sorted by label) in your
-   editor: add the upgrade notes of step 1 at the top. Then it shows them and, after you confirm, creates the
-   published GitHub release, which creates the tag.
+   It shows the notes of step 1 (with icons, absolute links and the list of all pull requests added) and, after you
+   confirm, creates the published GitHub release, which creates the tag.
    The tag push triggers:
    - the [Go workflow](.github/workflows/go.yml): builds the binaries (with the version from the tag) and attaches
      them to the release, keeping its title and notes. releasekit waits for it.
