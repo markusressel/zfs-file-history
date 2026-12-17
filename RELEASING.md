@@ -23,7 +23,11 @@ or which ZFS versions are supported. For a breaking change:
 
 The steps use releasekit, the maintainer's release tool, configured by [`releasekit.toml`](releasekit.toml).
 
-1. **Write the release notes.** Collect the changes since the last release:
+1. **Check the documentation.** Read the pages of [`docs/`](docs/index.md) that the changes since the last release
+   touch against the code, and fix any drift (keys, actions, options, defaults, sudoers rules) in a pull request
+   before the release: the tag publishes the documentation of this version, which stays as it is.
+
+2. **Write the release notes.** Collect the changes since the last release:
 
    ```shell
    releasekit release changes -o /tmp/changes.md
@@ -36,7 +40,7 @@ The steps use releasekit, the maintainer's release tool, configured by [`release
    Changelog that apply. `releasekit release notes --notes /tmp/notes.md` shows how the release will look. Without
    notes, the release gets GitHub's generated list of the pull requests.
 
-2. **Add an upgrade warning for the Arch packages** if there are upgrade notes. Append an entry for the new version
+3. **Add an upgrade warning for the Arch packages** if there are upgrade notes. Append an entry for the new version
    at the end of the notes in [`packaging/aur/zfs-file-history.install`](packaging/aur/zfs-file-history.install):
 
    ```text
@@ -48,7 +52,7 @@ The steps use releasekit, the maintainer's release tool, configured by [`release
    `zfs-file-history-git`). Keep each entry short and actionable; link to the release notes for details. Merge this
    change before the release.
 
-3. **Prepare the release.** On an up-to-date `main` without local changes:
+4. **Prepare the release.** On an up-to-date `main` without local changes:
 
    ```shell
    releasekit release prepare 3.0.0
@@ -57,17 +61,19 @@ The steps use releasekit, the maintainer's release tool, configured by [`release
    It sets the default version of the [`Justfile`](Justfile) (`VERSION :=`, so local builds from the tag report it),
    shows the diff, and commits and pushes it to `main` after you confirm.
 
-4. **Publish the release**, on an Arch Linux machine with your AUR SSH key:
+5. **Publish the release**, on an Arch Linux machine with your AUR SSH key:
 
    ```shell
    releasekit release publish 3.0.0 --notes /tmp/notes.md
    ```
 
-   It shows the notes of step 1 (with icons, absolute links and the list of all pull requests added) and, after you
+   It shows the notes of step 2 (with icons, absolute links and the list of all pull requests added) and, after you
    confirm, creates the published GitHub release, which creates the tag.
    The tag push triggers:
    - the [Go workflow](.github/workflows/go.yml): builds the binaries (with the version from the tag) and attaches
      them to the release, keeping its title and notes. releasekit waits for it.
+   - the [Documentation workflow](.github/workflows/docs.yml): publishes the documentation of the release as the
+     version `3.0.0`, also as `latest`, which the root of the site then shows.
    - the [AUR Packages workflow](.github/workflows/aur-packages.yml): test-builds the `zfs-file-history` (from the
      tag's source tarball) and `zfs-file-history-git` packages from [`packaging/aur`](packaging/aur). It doesn't
      publish anything.
@@ -81,7 +87,7 @@ The steps use releasekit, the maintainer's release tool, configured by [`release
 
    Don't push the tag yourself: the release and its notes come from releasekit.
 
-5. **A packaging-only fix** of a released version is published with
+6. **A packaging-only fix** of a released version is published with
    `releasekit aur publish 3.0.0 --ref origin/main --pkgrel 2`.
 
 ## AUR packages
