@@ -1,0 +1,160 @@
+/*
+ * The colors of the site, taken from the terminal UI (internal/ui/theme/dark.go): the dark scheme is the application
+ * itself, the light one the same colors on a light gray. The body text has 11:1 in the dark scheme and 12:1 in the
+ * light one, links at least 4.5:1 (WCAG AA) on the page and on code.
+ */
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 210;
+  /* PanelBackground, the background of the activity and alert panels */
+  --md-default-bg-color: #16191c;
+  --md-default-bg-color--light: #16191cb3;
+  --md-default-bg-color--lighter: #16191c4d;
+  --md-default-bg-color--lightest: #16191c1f;
+  /* the white text of the application, a little softer */
+  --md-default-fg-color: #dddddd;
+  /* Dialog.SectionTitle, the lighter Secondary of section titles */
+  --md-default-fg-color--light: #8c99a6;
+  --md-default-fg-color--lighter: #8c99a680;
+  --md-default-fg-color--lightest: #8c99a629;
+  --md-typeset-color: #c8ccd0;
+  /* Primary, the orange of the selected sort column and the bars */
+  --md-typeset-a-color: #ffa333;
+  /* Table.HeaderBackground, the header row of the tables */
+  --md-primary-fg-color: #2b3137;
+  --md-primary-fg-color--light: #48525c;
+  --md-primary-fg-color--dark: #1f2428;
+  --md-primary-bg-color: #dddddd;
+  --md-primary-bg-color--light: #8c99a6;
+  /* the light end of the gradient of the progress bars (Activity.BarFilled) */
+  --md-accent-fg-color: #ffb84d;
+  --md-accent-fg-color--transparent: #ffa3331f;
+  --md-code-bg-color: #1f2428;
+  --md-code-fg-color: #c8ccd0;
+  --md-footer-bg-color: #1f2428;
+  --md-footer-bg-color--dark: #16191c;
+  --md-footer-fg-color: #dddddd;
+  --md-footer-fg-color--light: #8c99a6;
+  --md-footer-fg-color--lighter: #7d8a96;
+  /* Secondary, the borders of the panes */
+  --md-typeset-table-color: #48525c;
+  --md-admonition-bg-color: #1f2428;
+}
+
+/* the theme makes the headings of the dark scheme pure white */
+[data-md-color-scheme="slate"] .md-typeset :is(h1, h2, h3, h4, h5, h6),
+[data-md-color-scheme="slate"] .md-header__title {
+  color: #e8e8e8;
+}
+
+[data-md-color-scheme="default"] {
+  --md-default-bg-color: #f3f4f6;
+  --md-default-bg-color--light: #f3f4f6b3;
+  --md-default-bg-color--lighter: #f3f4f64d;
+  --md-default-bg-color--lightest: #f3f4f61f;
+  /* Table.HeaderBackground as text */
+  --md-default-fg-color: #1d2126;
+  --md-default-fg-color--light: #5c6773;
+  --md-typeset-color: #2b3137;
+  /* the deep orange of the progress bars (Activity.BarFilled, #cc5500), darker for 5:1 on the light gray */
+  --md-typeset-a-color: #9a4a00;
+  --md-primary-fg-color: #e6e9ed;
+  --md-primary-fg-color--light: #f7f8f9;
+  --md-primary-fg-color--dark: #d9dde2;
+  --md-primary-bg-color: #1d2126;
+  --md-primary-bg-color--light: #5c6773;
+  --md-accent-fg-color: #a85200;
+  --md-accent-fg-color--transparent: #cc55001a;
+  --md-code-bg-color: #e6e9ed;
+  --md-code-fg-color: #1d2126;
+  --md-footer-bg-color: #e6e9ed;
+  --md-footer-bg-color--dark: #d9dde2;
+  --md-footer-fg-color: #1d2126;
+  --md-footer-fg-color--light: #5c6773;
+  --md-footer-fg-color--lighter: #5c6773;
+  /* Table.TreeLines, the lighter Secondary */
+  --md-typeset-table-color: #c3cad1;
+}
+
+/* the header ends in a plain line instead of a shadow, like the border below the header of the application */
+.md-header {
+  box-shadow: none;
+  border-bottom: 1px solid var(--md-typeset-table-color);
+}
+
+/* the light header in the gray of the scheme, not the white of the theme */
+[data-md-color-scheme="default"] .md-header {
+  background-color: var(--md-primary-fg-color);
+}
+
+/* tables and code blocks with a rounded border, like the panes of the application */
+.md-typeset table:not([class]) {
+  border: 1px solid var(--md-typeset-table-color);
+  border-radius: 6px;
+}
+
+.md-typeset pre > code {
+  border: 1px solid var(--md-typeset-table-color);
+  border-radius: 6px;
+}
+
+/*
+ * The page shown in the navigation, in the orange of the selected sort column. Only its color and corners: the theme
+ * draws the box with its own padding, and a margin moved it out of line on wide screens.
+ */
+.md-nav__link--active {
+  color: var(--md-typeset-a-color);
+  border-radius: 4px;
+}
+
+/*
+ * The states of a file compared with a snapshot, in the colors the file browser shows them with
+ * (FileBrowser.Table.State): added green, modified yellow, deleted red (Ok, Degraded, Faulted), darker in the light
+ * scheme for 4.5:1.
+ */
+[data-md-color-scheme="slate"] {
+  --zfh-ok: #46c95b;
+  --zfh-degraded: #f0c93c;
+  --zfh-faulted: #f2514a;
+}
+
+[data-md-color-scheme="default"] {
+  --zfh-ok: #1f7a30;
+  --zfh-degraded: #8a6d00;
+  --zfh-faulted: #c0302a;
+}
+
+.md-typeset .zfh-ok,
+.md-typeset .zfh-ok code {
+  color: var(--zfh-ok);
+}
+
+.md-typeset .zfh-degraded,
+.md-typeset .zfh-degraded code {
+  color: var(--zfh-degraded);
+}
+
+.md-typeset .zfh-faulted,
+.md-typeset .zfh-faulted code {
+  color: var(--zfh-faulted);
+}
+
+/* a link that terms.js made keeps its color, with a dotted line until it is hovered */
+.md-typeset a.zfh-term {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+.md-typeset a.zfh-term:hover {
+  text-decoration-style: solid;
+}
+
+/* the terms of a definition list stand out from their text, as the bold names of a list do */
+.md-typeset dt {
+  font-weight: 600;
+}
+
+/* keys, as the shortcut bar of the application shows them */
+.md-typeset kbd {
+  color: var(--md-typeset-a-color);
+}

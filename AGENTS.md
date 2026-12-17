@@ -30,6 +30,8 @@ of the code.
   and the state of the user is not changed. Storyboards wait for what the application shows (e.g. the page tabs,
   `FILES_PAGE`), not for names of datasets or pools. `just demo-test` tests them against fake applications (and that
   every storyboard is safe to run) and runs ruff.
+- `just docs` builds the documentation site (strict: a broken link fails), `just docs-serve` previews it, see
+  "Documentation".
 - Before committing: `gofmt -l .` is empty, `go vet ./...` and `go test ./...` pass, the touched packages pass with
   `-race`. `just check` runs what CI runs (gofmt, vet, all tests with `-race`: `just test-race`, `just demo-test`),
   except codespell (see `.codespellignore`).
@@ -412,8 +414,70 @@ tview is not thread safe, and it redraws the whole screen. Most UI bugs in this 
   status of the pools"), then a body that explains why.
 - Pull requests: `## Summary` (what and why, grouped by area), `## Notes` (known issues, things not done),
   `## Test plan` (checkboxes; only check what was actually done). Labels and title: see "Release notes".
-- The README is short on purpose: a feature checklist, usage, setup. Details belong into the application (shortcut
-  bar, command menu).
+- The README is short on purpose: a feature checklist, installation, a quick start and links to the documentation
+  site. What the site explains is not repeated in it. Details of the keys belong into the application (shortcut bar,
+  command menu) and the [Keys](docs/reference/keys.md) page.
+
+## Documentation
+
+The [`docs/`](docs/index.md) folder is the documentation site (Zensical, see `zensical.toml`), published to GitHub
+Pages by `.github/workflows/docs.yml` with mike: `dev` for main, a version per release. Its sections are folders, as
+in the navigation:
+
+| Folder | Holds |
+|---|---|
+| `index.md`, `how-it-works.md` | What zfs-file-history is, one example, and the ideas behind it (snapshots as folders, the comparison, the pages, permissions) |
+| `getting-started/` | Install, first steps |
+| `configuration/` | Every option of the configuration file (`index.md`), and the permissions: delegation, sudoers rules, sudo once |
+| `guides/` | One goal from start to end: restoring a file, its history, snapshots, datasets, pools, disks, the history of a pool, damaged files |
+| `reference/` | The commands and flags, all keys, the files the application reads and writes |
+| `development/` | How to build and test, pointing to this file |
+
+- A new page goes into the folder of its kind and into `nav` of `zensical.toml`.
+- When a change affects what users see or do (a new or changed key, action, option, default, sudoers rule, file,
+  or a fixed limitation), update the matching pages in the same pull request.
+- `just docs` builds the site and must pass: a broken link or anchor fails. `just docs-serve` previews it on
+  http://localhost:8001. Links between pages are relative (`../configuration/permissions.md#sudoers-rules`, anchors
+  as the site makes them); links to files outside `docs/` are absolute GitHub URLs, images of `screenshots/` too
+  (`https://raw.githubusercontent.com/markusressel/zfs-file-history/main/screenshots/...`), so the GIFs are not
+  stored twice.
+- The README links to the site without a version (`https://markusressel.github.io/zfs-file-history/guides/restore/`).
+  `pages/404.html` forwards such a link to the version the root shows (`latest`, or `dev` before the first release
+  with docs), so a page must keep its path.
+- `docs/javascripts/terms.js` links the first mention of a term on each page to the section that explains it, like
+  Wikipedia. A new concept with a section of its own gets an entry; `just docs` checks the targets
+  (`scripts/check-terms.py`). Write the term the same way everywhere, so it is found: "sudoers rule", "delegated
+  permissions", `zfs allow` in `code`.
+- The colors of the site (`docs/stylesheets/extra.css`) are those of the theme of the application
+  (`internal/ui/theme/dark.go`); the marks of the file browser are colored with `<span class="zfh-ok">`,
+  `zfh-degraded` and `zfh-faulted`. Don't put margin or padding on `.md-nav__link--active`: the theme draws its box
+  with its own padding.
+- Notes use the site's admonitions (`!!! note`, `!!! warning "Title"`), not GitHub's `> [!NOTE]`. The README is for
+  GitHub and keeps `> [!NOTE]`.
+- Before a release, check the pages against the code and fix any drift (see [RELEASING.md](RELEASING.md)).
+
+## Writing docs
+
+The user pages (all but `development/`) are for someone who uses ZFS and its snapshots and is at home in a terminal,
+but meets zfs-file-history for the first time. On a page:
+
+- Full sentences with their verbs. A list of several things is a bulleted list.
+- Explain a term with things the reader knows, the first time it appears, then an example. Never explain a term with
+  two other new terms.
+- Show before you tell: a concept gets a short example (a path, a command, a configuration), and the text says which
+  part of it is which ("`/home` is the dataset here").
+- Concrete beats general when it is as short: "a backup tool that creates snapshots", not "an external program".
+- One word for one thing, the word the application uses: a "folder" (not a directory), a "snapshot", a "dataset", a
+  "pool", "the files page", "the history of a file", a "sudoers rule", "delegated permissions", "restore". Keys are
+  written as the shortcut bar shows them (`ctrl+r`, `⭾`, `F2`), see `shortcut_helper/key_names.go`.
+- Each detail has one home, by section, and the others link to it:
+    - Home, How it works and Getting started: what it is, why, and one example. No intervals or edge cases.
+    - Configuration: every option, what it does, its default, an example; every permission and rule.
+    - Guides: one goal from start to end; options and keys only as far as the goal needs them.
+    - Reference: everything else for users: every command, key and file.
+    - Development: how to work on the code; the rest is in this file.
+- Every statement is true for the code: check it there, not in this file or the README. Don't describe what the
+  application might do.
 
 ## Release notes
 

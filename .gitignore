@@ -3,3 +3,5 @@ bin
 dist
 coverage.out
 __pycache__
+# the documentation site, built by `just docs`
+site

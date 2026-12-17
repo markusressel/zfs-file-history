@@ -19,6 +19,18 @@ AGG := "bin/agg-" + AGG_VERSION
 # the colors of the GIF: background, foreground and the 16 palette colors of kitty (agg defaults to dracula, which has
 # a blue-gray background)
 AGG_THEME := "000000,dddddd,000000,cc0403,19cb00,cecb00,0d73cc,cb1ed1,0dcdcd,dddddd,767676,f2201f,23fd00,fffd00,1a8fff,fd28ff,14ffff,ffffff"
+# Zensical builds the documentation site (zensical.toml), pinned like the one of .github/workflows/docs.yml
+ZENSICAL := "uvx zensical@0.1.7"
+DOCS_PORT := "8001"
+
+# Build the documentation site into site/ (a broken link or anchor fails)
+docs:
+    {{ZENSICAL}} build --clean --strict
+    python3 scripts/check-terms.py site
+
+# Serve the documentation on http://localhost:8001, rebuilt on changes
+docs-serve:
+    {{ZENSICAL}} serve --dev-addr localhost:{{DOCS_PORT}}
 
 # Run all tests
 test:
