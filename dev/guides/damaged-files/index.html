@@ -1271,8 +1271,7 @@ damaged one.</p>
 <p>Restore a damaged file from a backup, or from a snapshot that doesn't list it as damaged, e.g. one taken before the
 damage (without <code>head_errlog</code>, a snapshot may share the damaged block without being listed, see the note below). A snapshot that still has the damaged file keeps its damaged blocks until the snapshot is destroyed, and ZFS
 keeps listing the error as long as it does.</p>
-<p>The restored file is written to new blocks, but ZFS still lists the error until the errors are cleared (<code>zpool
-clear</code>, see <a href="../pools/#actions">Pools</a>) and two scrubs have run.</p>
+<p>The restored file is written to new blocks, but ZFS still lists the error until the errors are cleared (<code>zpool clear</code>, see <a href="../pools/#actions">Pools</a>) and two scrubs have run.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>On pools without the feature <code>head_errlog</code>, an error is listed only for the dataset or snapshot whose read
